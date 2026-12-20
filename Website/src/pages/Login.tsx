@@ -56,11 +56,11 @@ export default function Login({
             <Icon name="verified_user" /> QUẢN LÝ TRUNG TÂM
           </span>
           <h1>
-            CHĂM SÓC HỘI VIÊN. <em>KẾT NỐI CHUYỂN ĐỘNG.</em>{' '}
-            VẬN HÀNH <em>THẢNH THƠI.</em>
+            Chăm sóc hội viên. <em>Kết nối chuyển động.</em>{' '}
+            Vận hành <em>thảnh thơi.</em>
           </h1>
           <p>
-            Quản lý hội viên, gói Yoga & Pilates, lịch hướng dẫn cá nhân,
+            Quản lý hội viên, gói Yoga & Pilates, lịch lớp và hướng dẫn cá nhân,
             check-in và thanh toán trong cùng một không gian.
             Dành thêm thời gian cho trải nghiệm của từng hội viên.
           </p>
@@ -85,7 +85,7 @@ export default function Login({
           <span className="admin-badge">
             <i /> DÀNH CHO ĐỘI NGŨ TRUNG TÂM
           </span>
-          <h2>Đăng nhập Quản trị Viên</h2>
+          <h2>Chào mừng trở lại studio</h2>
           <p className="admin-description">
             Vui lòng sử dụng tài khoản quản trị được cấp để truy cập trung tâm
             điều hành.
@@ -93,7 +93,7 @@ export default function Login({
           <div className="admin-divider">
             <span>ĐĂNG NHẬP BẰNG EMAIL</span>
           </div>
-          <label htmlFor="admin-email">Email Quản trị</label>
+          <label htmlFor="admin-email">Email quản trị</label>
           <div className="admin-field">
             <Icon name="badge" />
             <input
@@ -110,9 +110,6 @@ export default function Login({
           </div>
           <div className="admin-password-label">
             <label htmlFor="admin-password">Mật khẩu truy cập hệ thống</label>
-            <a href="tel:19008899" title="Liên hệ IT để đặt lại mật khẩu">
-              Yêu cầu IT reset
-            </a>
           </div>
           <div className="admin-field">
             <Icon name="lock" />
@@ -151,7 +148,7 @@ export default function Login({
             </p>
           )}
           <button className="admin-submit" type="submit" disabled={pending}>
-            {pending ? 'ĐANG XÁC THỰC…' : 'ĐĂNG NHẬP QUẢN TRỊ'}
+            {pending ? 'ĐANG XÁC THỰC…' : 'Đăng nhập quản trị'}
             <Icon name="arrow_forward" />
           </button>
           <div className="admin-security">
@@ -163,9 +160,6 @@ export default function Login({
             </p>
           </div>
           <footer className="admin-support">
-            <span>
-              Hỗ trợ trung tâm: <a href="tel:19008899">1900 8899</a>
-            </span>
             <span>
               <i /> Yoga & Pilates
             </span>

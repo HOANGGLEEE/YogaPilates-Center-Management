@@ -17,7 +17,7 @@ const handle = (action, status = 200) => async (req, res, next) => {
         next(error);
     }
 };
-router.get('/', handle(req => Classes.list(req.auth.VaiTro !== 'CUSTOMER')));
+router.get('/', handle(req => Classes.list(req.auth.VaiTro !== 'CUSTOMER', { upcoming: req.query.upcoming === '1' })));
 router.get('/mine', customer, handle(req => Classes.mine(req.auth.TaiKhoanID)));
 router.get('/resources', staff, handle(() => Classes.resources()));
 for (const kind of ['rooms', 'types']) {

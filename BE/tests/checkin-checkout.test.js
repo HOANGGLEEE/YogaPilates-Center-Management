@@ -30,11 +30,10 @@ require.cache[dbPath] = { id: dbPath, filename: dbPath, loaded: true, exports: {
   },
 } };
 process.env.AUTH_TOKEN_SECRET = 'local-checkout-test-secret';
-process.env.CHECKIN_GATE_KEY = 'gate-key-must-not-be-needed-by-admin';
 const { signToken } = require('../middleware/auth');
 const app = require('../app');
 
-test('admin checkout bypasses gate key, updates metrics, rejects repeats and missing sessions', async () => {
+test('admin checkout updates metrics, rejects repeats and missing sessions', async () => {
   const server = app.listen(0, '127.0.0.1');
   await new Promise(resolve => server.once('listening', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;

@@ -5,11 +5,9 @@ import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   AuthButton,
-  AuthDivider,
   AuthField,
   AuthLink,
   AuthScreen,
-  SocialButtons,
   authStyles,
 } from '@/components/auth-ui';
 
@@ -48,9 +46,6 @@ export default function Login() {
       setSubmitting(false);
     }
   }
-  function handleBiometricLogin() {
-    /* TODO: connect native biometric authentication. */
-  }
   return (
     <AuthScreen showHeader={false}>
       <View style={s.hero}>
@@ -62,7 +57,7 @@ export default function Login() {
         <View style={s.heroShade} />
         <View style={s.heroBottomShade} />
         <View style={s.heroBadge}>
-          <Ionicons name="flash" size={17} color={Palette.accentInk} />
+          <Ionicons name="leaf-outline" size={17} color={Palette.accentInk} />
           <Text style={s.heroBadgeText}>YOGA • PILATES • MINDFULNESS</Text>
         </View>
         <View style={s.heroDot} />
@@ -113,25 +108,11 @@ export default function Login() {
       </View>
       {error ? <Text style={s.error}>{error}</Text> : null}
       <AuthButton
-        title={submitting ? 'ĐANG ĐĂNG NHẬP...' : 'ĐĂNG NHẬP NGAY'}
-        icon="speedometer-outline"
+        title={submitting ? 'ĐANG ĐĂNG NHẬP...' : 'Đăng nhập'}
+        icon="arrow-forward"
         onPress={handleLogin}
         disabled={submitting}
       />
-      <View style={[authStyles.card, s.bio]}>
-        <View style={s.iconBox}>
-          <Ionicons name="finger-print" size={27} color={Palette.accentInk} />
-        </View>
-        <View style={s.bioCopy}>
-          <Text style={s.bioTitle}>Xác thực sinh trắc học</Text>
-          <Text style={s.muted}>Face ID / Touch ID cho hội viên</Text>
-        </View>
-        <Pressable style={s.scan} onPress={handleBiometricLogin} disabled accessibilityState={{ disabled: true }}>
-          <Text style={s.scanText}>CHƯA HỖ TRỢ</Text>
-        </Pressable>
-      </View>
-      <AuthDivider title="HOẶC ĐĂNG NHẬP NHANH BẰNG" />
-      <SocialButtons />
       <View style={s.status}>
         <View style={s.mintDot} />
         <Text style={s.statusText}>
@@ -186,8 +167,8 @@ const s = StyleSheet.create({
   },
   heroBadgeText: {
     color: C.text,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: 12,
+    fontWeight: '600',
     letterSpacing: 0.5,
   },
   heroDot: {
@@ -234,25 +215,9 @@ const s = StyleSheet.create({
   muted: { color: C.muted, fontSize: 14, lineHeight: 19 },
   link: { color: Palette.accentInk, fontSize: 13, fontWeight: '700' },
   error: { color: C.error, marginTop: 10, fontSize: 13 },
-  bio: { marginTop: 26, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  bioCopy: { flex: 1 },
-  bioTitle: { color: C.text, fontSize: 14, fontWeight: '700' },
-  scan: {
-    backgroundColor: C.surfaceHigh,
-    borderRadius: 9,
-    paddingHorizontal: 10,
-    paddingVertical: 12,
-    maxWidth: 80,
-  },
-  scanText: {
-    color: C.text,
-    fontSize: 11,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
   status: {
     backgroundColor: C.surfaceLow,
-    borderRadius: 10,
+    borderRadius: 14,
     marginTop: 30,
     padding: 12,
     flexDirection: 'row',
@@ -261,5 +226,5 @@ const s = StyleSheet.create({
   },
   mintDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.mint },
   statusText: { color: C.muted, fontSize: 12, flex: 1 },
-  hours: { color: C.mint, fontSize: 11, fontWeight: '700' },
+  hours: { color: C.mint, fontSize: 12, fontWeight: '700' },
 });

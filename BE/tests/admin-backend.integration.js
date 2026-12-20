@@ -13,7 +13,7 @@ const call = fn => new Promise((resolve, reject) => fn((error, result) => error 
   assert.equal(Number(report.revenue.total), Number(expected.total), 'report revenue must only include SUCCESS payments');
   const payments = await call(Payment.getAll);
   const [[missing]] = await db.promise().query("SELECT COUNT(*) count FROM thanhtoan tt LEFT JOIN hoadon h ON h.ThanhToanID=tt.ThanhToanID WHERE tt.TrangThai='SUCCESS' AND tt.DangKyID IS NOT NULL AND h.HoaDonID IS NULL");
-  assert.equal(missing.count, 0, 'successful package payments must have one invoice');
+  assert.equal(missing.count, 0, 'successful package payments must have one invoice (run BE/sql/backfill-hoadon.sql once for legacy rows)');
   const promotionStats = await call(Promotion.getStats);
   console.log({ database: schema.db, payments: payments.length, promotionStats, successRevenue: Number(expected.total), existingPackagePaymentsWithoutInvoice: missing.count });
 })().then(() => db.end()).catch(error => { console.error(error); db.end(); process.exitCode = 1; });

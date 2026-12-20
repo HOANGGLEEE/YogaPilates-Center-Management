@@ -1,3 +1,5 @@
+import { catalogRequest } from './catalog'
+
 export type ContractStatus = string
 export type Contract = {
   id: number
@@ -6,14 +8,9 @@ export type Contract = {
   member: string
   memberId: string
   phone: string
-  age: number
-  cccd: string
   packageName: string
-  coach: string
-  branch: string
+  duration: string
   value: number
-  listPrice: number
-  discount: number
   paymentId?: number
   paymentMethod?: string
   paymentStatus: string
@@ -43,32 +40,35 @@ type ApiRegistration = {
   SoTien?: number
   SoNgayConLai: number
 }
-async function request<T>(url: string, options?: RequestInit): Promise<T> {
-  const response = await adminFetch(url, {
-    ...options,
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-  })
-  const body = await response.json().catch(() => ({}))
-  if (!response.ok) throw new Error(body.message || 'Yêu cầu thất bại')
-  return body
-}
+
+export const registrationStatus = (status: string) =>
+  ({
+    PENDING: 'Chờ thanh toán',
+    ACTIVE: 'Đang hiệu lực',
+    EXPIRED: 'Hết hạn',
+    CANCELLED: 'Đã hủy',
+  })[status] || status
+export const paymentStatus = (status: string) =>
+  ({
+    PENDING: 'Chờ xác nhận',
+    SUCCESS: 'Đã thanh toán',
+    FAILED: 'Thất bại',
+    CANCELLED: 'Đã hủy',
+  })[status] || status
+export const paymentMethod = (method?: string) =>
+  (method && ({ CHUYEN_KHOAN: 'Chuyển khoản', THE: 'Thẻ', TIEN_MAT: 'Tiền mặt' })[method]) || method || '—'
 
 export const getRegistrations = async (): Promise<Contract[]> =>
-  (await request<ApiRegistration[]>('/api/dangkygoitap/admin')).map((r) => ({
+  (await catalogRequest<ApiRegistration[]>('dangkygoitap/admin')).map((r) => ({
     id: r.DangKyID,
-    code: `#QA-CTR-${r.DangKyID}`,
+    code: `#DK-${r.DangKyID}`,
     time: r.NgayDangKy,
     member: r.HoTen,
     memberId: `HV-${r.HoiVienID}`,
     phone: r.SoDienThoai || '',
-    age: 0,
-    cccd: '—',
     packageName: r.TenGoi,
-    coach: `${r.SoThang}+${r.ThangTang} tháng · còn ${r.SoNgayConLai} ngày`,
-    branch: '—',
+    duration: `${r.SoThang}${r.ThangTang ? ` + ${r.ThangTang}` : ''} tháng · còn ${r.SoNgayConLai} ngày`,
     value: Number(r.GiaThanhToan),
-    listPrice: Number(r.GiaThanhToan),
-    discount: 0,
     paymentId: r.ThanhToanID,
     paymentMethod: r.PhuongThucThanhToan,
     paymentStatus: r.TrangThaiThanhToan,
@@ -79,15 +79,14 @@ export const getRegistrations = async (): Promise<Contract[]> =>
     daysLeft: Number(r.SoNgayConLai),
   }))
 export const renewRegistration = (id: number) =>
-  request<{ message: string }>(`/api/dangkygoitap/${id}/renew`, {
+  catalogRequest<{ message: string }>(`dangkygoitap/${id}/renew`, {
     method: 'POST',
   })
 export const confirmPayment = (id: number) =>
-  request<{ message: string }>(`/api/thanhtoan/${id}/confirm`, {
+  catalogRequest<{ message: string }>(`thanhtoan/${id}/confirm`, {
     method: 'POST',
   })
 export const cancelPayment = (paymentId: number) =>
-  request<{ message: string }>(`/api/thanhtoan/${paymentId}/cancel`, {
+  catalogRequest<{ message: string }>(`thanhtoan/${paymentId}/cancel`, {
     method: 'POST',
   })
-import { adminFetch } from './auth'

@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { PageTop } from '../components/CommerceUi'
 import { money } from '../data/admin-utils'
+import { dashboardDate } from '../data/dashboard'
 import { confirmShopPayment, getPayments, type Payment } from '../services/admin-finance'
+import { searchText } from '../services/catalog'
 
 const statuses = ['', 'PENDING', 'SUCCESS', 'FAILED', 'CANCELLED'],
   methods = ['', 'TIEN_MAT', 'CHUYEN_KHOAN', 'THE']
@@ -47,11 +49,11 @@ export default function RevenueInvoicePage() {
         (x) =>
           (!status || x.TrangThai === status) &&
           (!method || x.PhuongThucThanhToan === method) &&
-          (!from || x.NgayThanhToan.slice(0, 10) >= from) &&
-          (!to || x.NgayThanhToan.slice(0, 10) <= to) &&
-          `${x.ThanhToanID} ${x.HoaDonID || ''} ${x.HoiVien} ${x.NoiDung || ''}`
-            .toLowerCase()
-            .includes(search.toLowerCase())
+          // NgayThanhToan arrives as a UTC timestamp; compare calendar days in Vietnam time.
+          (!from || dashboardDate(x.NgayThanhToan) >= from) &&
+          (!to || dashboardDate(x.NgayThanhToan) <= to) &&
+          searchText(`${x.ThanhToanID} ${x.HoaDonID || ''} ${x.HoiVien} ${x.NoiDung || ''}`)
+            .includes(searchText(search))
       ),
     [items, status, method, from, to, search]
   )

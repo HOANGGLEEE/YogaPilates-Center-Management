@@ -111,7 +111,8 @@ test('QR and short code preview, eligibility, confirmation, replay and active-se
     assert.equal(state.sessions.length, 0);
     assert.equal(state.codes[0].TrangThai, 'ACTIVE');
     assert.equal((await preview(qr.token)).body.HoTen, membership.HoTen);
-    assert.equal((await post('/checkin/scan', { token: qr.token })).body.eligible, true);
+    // The gate-device /scan endpoint was removed; staff use /admin/preview + /admin/confirm.
+    assert.equal((await post('/checkin/scan', { token: qr.token })).status, 404);
     assert.equal(state.sessions.length, 0);
 
     for (const [field, value, code] of [

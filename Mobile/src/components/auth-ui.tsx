@@ -84,6 +84,7 @@ export function AuthField({
       <View style={s.inputWrap}>
         <Ionicons name={icon} size={21} color={C.muted} />
         <TextInput
+          accessibilityLabel={label}
           {...props}
           placeholderTextColor={Palette.muted}
           style={s.input}
@@ -121,6 +122,8 @@ export function AuthButton({
 }) {
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!disabled }}
       style={[s.button, disabled && s.disabled]}
       onPress={onPress}
       disabled={disabled}
@@ -228,7 +231,7 @@ const s = StyleSheet.create({
   label: {
     color: C.muted,
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '600',
     letterSpacing: 1,
     marginBottom: 7,
   },
@@ -257,7 +260,7 @@ const s = StyleSheet.create({
   buttonText: {
     color: Palette.text,
     fontSize: 15,
-    fontWeight: '800',
+    fontWeight: '600',
     letterSpacing: 1.2,
   },
   divider: {
@@ -270,7 +273,7 @@ const s = StyleSheet.create({
   dividerText: {
     color: C.muted,
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '600',
     letterSpacing: 1.1,
   },
   socialRow: { flexDirection: 'row', gap: 12 },
@@ -284,7 +287,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     gap: 9,
   },
-  socialIcon: { fontSize: 23, fontWeight: '800' },
+  socialIcon: { fontSize: 23, fontWeight: '600' },
   socialText: { color: C.text, fontSize: 15, fontWeight: '700' },
   footer: {
     flexDirection: 'row',

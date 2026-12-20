@@ -4,6 +4,7 @@ import { exportCsv, useMemberData } from './members'
 import {
   dateKey,
   loadTrainerData,
+  loadTrainerProfile,
   ptStatus,
   shiftEnd,
   shiftLocked,
@@ -31,12 +32,13 @@ type Editor =
 export function useTrainerPage(mode: Mode) {
   const { data, loading, error, reload } = useMemberData(loadTrainerData)
   const [search, setSearch] = useState('')
-  const [status, setStatus] = useState('')
+  const [status, setStatus] = useState(mode === 'trainers' ? 'ACTIVE' : '')
   const [trainer, setTrainer] = useState('')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [page, setPage] = useState(1)
   const [editor, setEditor] = useState<Editor | null>(null)
+  const [trainerProfile, setTrainerProfile] = useState<Trainer>()
   const [busy, setBusy] = useState(false)
   const busyRef = useRef(false)
   const [formError, setFormError] = useState('')
@@ -51,6 +53,19 @@ export function useTrainerPage(mode: Mode) {
     shifts = data?.shifts || [],
     bookings = data?.bookings || [],
     members = data?.members || []
+  useEffect(() => {
+    if (editor?.kind !== 'trainer' || !editor.row?.PTID) {
+      return
+    }
+    const controller = new AbortController()
+    loadTrainerProfile(editor.row.PTID, controller.signal)
+      .then((profile) => { if (!controller.signal.aborted) setTrainerProfile(profile) })
+      .catch((error) => {
+        if (!controller.signal.aborted)
+          setFormError(error instanceof Error ? error.message : 'Không tải được hồ sơ. Vui lòng thử lại.')
+      })
+    return () => controller.abort()
+  }, [editor])
   const trainerName = (id: number) =>
     trainers.find((t) => Number(t.PTID) === Number(id))?.HoTen || `PT #${id}`
   const member = (id: number) =>
@@ -118,6 +133,7 @@ export function useTrainerPage(mode: Mode) {
         : 'Lịch làm việc & phân ca'
   const open = (value: Editor) => {
     setFormError('')
+    setTrainerProfile(undefined)
     setBookingTrainer('')
     setEditor(value)
   }
@@ -127,6 +143,7 @@ export function useTrainerPage(mode: Mode) {
   async function submit(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault()
     if (!editor || !data || busyRef.current) return
+    if (editor.kind === 'trainer' && editor.row && trainerProfile?.PTID !== editor.row.PTID) return
     const form = event ? new FormData(event.currentTarget) : null
     busyRef.current = true
     setBusy(true)
@@ -222,7 +239,10 @@ export function useTrainerPage(mode: Mode) {
             ]
     exportCsv(`${mode}.csv`, rows)
   }
-  const currentTrainer = editor?.kind === 'trainer' ? editor.row : undefined
+  const currentTrainer = editor?.kind === 'trainer'
+    ? editor.row ? trainerProfile : undefined
+    : undefined
+  const profileReady = editor?.kind !== 'trainer' || !editor.row || trainerProfile?.PTID === editor.row.PTID
   const currentShift = editor?.kind === 'shift' ? editor.row : undefined
   const available = shifts
     .filter(
@@ -257,6 +277,7 @@ export function useTrainerPage(mode: Mode) {
   }
   const resetFilters = () => {
     setSearch('')
+    // Danh sách HLV mở với "Đang hoạt động"; xóa bộ lọc thì hiện mọi trạng thái.
     setStatus('')
     setTrainer('')
     setFrom('')
@@ -350,6 +371,7 @@ export function useTrainerPage(mode: Mode) {
     submit,
     download,
     currentTrainer,
+    profileReady,
     currentShift,
     available,
   }

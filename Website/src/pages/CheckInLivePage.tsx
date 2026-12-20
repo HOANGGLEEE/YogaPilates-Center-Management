@@ -106,7 +106,7 @@ export default function CheckInLivePage() {
           </p>
           <h1>GIÁM SÁT CHECK-IN HÔM NAY</h1>
           <span className="online-badge">
-            ● DỮ LIỆU MYSQL · TỰ LÀM MỚI 15 GIÂY
+            ● TỰ LÀM MỚI MỖI 15 GIÂY
           </span>
         </div>
         <div className="heading-actions">
@@ -130,12 +130,7 @@ export default function CheckInLivePage() {
         <MetricCard
           label="ĐÃ CHECK-OUT"
           value={String(metrics.checkedOut)}
-          note="Đã rời CLB"
-        />
-        <MetricCard
-          label="DỮ LIỆU HARDWARE"
-          value="—"
-          note="Chưa có trong database"
+          note="Đã rời studio"
         />
       </section>
       <section className="live-section">

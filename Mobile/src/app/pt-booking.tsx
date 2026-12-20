@@ -30,7 +30,7 @@ export default function PTBookingScreen() {
       setSelected(current => slots.some(slot => slot.LichPTID === current) ? current : null);
       setSelectedDate(current => current && slots.some(slot => slot.NgayLam === current) ? current : slots[0]?.NgayLam ?? '');
       setError('');
-    } catch (e) { setTrainer(null); setSchedules([]); setError(e instanceof Error ? e.message : 'Không tải được lịch trống của PT.'); }
+    } catch (e) { setTrainer(null); setSchedules([]); setError(e instanceof Error ? e.message : 'Không tải được lịch trống của hướng dẫn viên.'); }
   }, [ptId]);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
   const dates = useMemo(() => [...new Set(schedules.map(slot => slot.NgayLam))], [schedules]);
@@ -52,7 +52,7 @@ export default function PTBookingScreen() {
   }
   return <SafeAreaView style={s.safe} edges={['top', 'bottom']}>
     <KeyboardAvoidingView style={s.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <View style={s.header}><Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={s.back} onPress={() => router.canGoBack() ? router.back() : router.replace('/pt')}><Ionicons name="arrow-back" size={22} color={P.text} /></Pressable><Text style={s.headerTitle}>Đặt lịch PT</Text><View style={s.headerSpacer} /></View>
+      <View style={s.header}><Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={s.back} onPress={() => router.canGoBack() ? router.back() : router.replace('/pt')}><Ionicons name="arrow-back" size={22} color={P.text} /></Pressable><Text style={s.headerTitle}>Đặt lịch hướng dẫn</Text><View style={s.headerSpacer} /></View>
       <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
         {trainer === undefined ? <View style={s.state}><ActivityIndicator color={P.accentInk} /><Text style={s.muted}>Đang tải lịch trống…</Text></View> : null}
         {error ? <View style={s.errorBox}><Text accessibilityRole="alert" style={s.error}>{error}</Text><Pressable accessibilityRole="button" onPress={() => void load()}><Text style={s.retry}>Thử lại</Text></Pressable></View> : null}
@@ -61,13 +61,13 @@ export default function PTBookingScreen() {
           <Text style={s.pageTitle}>Chọn thời gian phù hợp{ '\n' }với nhịp sống của bạn.</Text>
           <View style={s.trainerCard}><BackendImage value={trainer.AnhDaiDien} fallback={trainerPlaceholder} contentFit="cover" style={s.avatar} /><View style={s.grow}><Text style={s.trainerLabel}>HƯỚNG DẪN VIÊN</Text><Text style={s.trainerName}>{trainer.HoTen}</Text><Text numberOfLines={2} style={s.specialty}>{trainer.ChuyenMon || 'Chưa cập nhật chuyên môn'}</Text></View></View>
           <View style={s.card}>
-            <Step number="01" title="Chọn ngày tập" subtitle="Những ngày PT đang có lịch trống." />
+            <Step number="01" title="Chọn ngày tập" subtitle="Các ngày hướng dẫn viên còn lịch trống." />
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.dates}>
               {dates.map(date => <Pressable key={date} accessibilityRole="button" accessibilityLabel={dateLabel(date)} accessibilityState={{ selected: selectedDate === date }} onPress={() => { setSelectedDate(date); setSelected(null); }} style={[s.date, selectedDate === date && s.selectedDate]}>
                 <Text style={s.dateWeek}>{new Date(`${date}T00:00:00`).toLocaleDateString('vi-VN', { weekday: 'short' })}</Text><Text style={s.dateDay}>{date.slice(8, 10)}</Text><Text style={s.dateMonth}>Tháng {Number(date.slice(5, 7))}</Text>
               </Pressable>)}
             </ScrollView>
-            {!dates.length ? <Text style={s.muted}>PT chưa có lịch trống. Vui lòng quay lại sau.</Text> : null}
+            {!dates.length ? <Text style={s.muted}>Hướng dẫn viên chưa có lịch trống. Vui lòng quay lại sau.</Text> : null}
           </View>
           <View style={s.card}>
             <Step number="02" title="Chọn khung giờ" subtitle={selectedDate ? dateLabel(selectedDate) : 'Chọn ngày tập trước khi chọn giờ.'} />
@@ -75,8 +75,8 @@ export default function PTBookingScreen() {
             {selectedDate && !visibleSlots.length ? <Text style={s.muted}>Ngày này chưa có khung giờ trống.</Text> : null}
           </View>
           <View style={s.card}>
-            <Step number="03" title="Ghi chú cho PT" subtitle="Không bắt buộc · chia sẻ mục tiêu của buổi tập." />
-            <TextInput accessibilityLabel="Ghi chú cho PT" value={note} onChangeText={setNote} multiline maxLength={500} placeholder="Ví dụ: Tôi muốn cải thiện tư thế và độ linh hoạt…" placeholderTextColor={P.muted} style={s.input} />
+            <Step number="03" title="Ghi chú cho hướng dẫn viên" subtitle="Không bắt buộc · chia sẻ mục tiêu của buổi tập." />
+            <TextInput accessibilityLabel="Ghi chú cho hướng dẫn viên" value={note} onChangeText={setNote} multiline maxLength={500} placeholder="Ví dụ: Tôi muốn cải thiện tư thế và độ linh hoạt…" placeholderTextColor={P.muted} style={s.input} />
             <Text style={s.counter}>{note.length}/500 ký tự</Text>
           </View>
         </> : null}
@@ -96,7 +96,7 @@ const s = StyleSheet.create({
   content: { width: '100%', maxWidth: 560, alignSelf: 'center', padding: 20, paddingTop: 8, paddingBottom: 28, gap: 16 },
   eyebrow: { color: P.accentInk, fontSize: 11, fontWeight: '700', letterSpacing: 1.2 }, pageTitle: { color: P.text, fontSize: 26, lineHeight: 34, fontWeight: '600', marginBottom: 4 },
   trainerCard: { flexDirection: 'row', gap: 14, alignItems: 'center', padding: 18, backgroundColor: P.surface, borderWidth: 1, borderColor: P.border, borderRadius: 22 }, avatar: { width: 76, height: 86, borderRadius: 17, backgroundColor: P.soft }, grow: { flex: 1 }, trainerLabel: { color: P.muted, fontSize: 10, fontWeight: '600', letterSpacing: .7, marginBottom: 6 }, trainerName: { color: P.text, fontSize: 19, fontWeight: '700', lineHeight: 26 }, specialty: { color: P.accentInk, fontSize: 13, lineHeight: 19, marginTop: 5 },
-  card: { backgroundColor: P.surface, borderWidth: 1, borderColor: P.border, borderRadius: 22, padding: 18, gap: 18 }, step: { flexDirection: 'row', gap: 12, alignItems: 'center' }, stepNumber: { width: 38, height: 38, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: P.soft }, stepNumberText: { color: P.accentInk, fontSize: 13, fontWeight: '700' }, sectionTitle: { color: P.text, fontSize: 16, fontWeight: '600' }, stepSubtitle: { color: P.muted, fontSize: 12, lineHeight: 18, marginTop: 4 },
+  card: { backgroundColor: P.surface, borderWidth: 1, borderColor: P.border, borderRadius: 22, padding: 18, gap: 18 }, step: { flexDirection: 'row', gap: 12, alignItems: 'center' }, stepNumber: { width: 38, height: 38, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: P.sageSurface }, stepNumberText: { color: P.accentInk, fontSize: 13, fontWeight: '700' }, sectionTitle: { color: P.text, fontSize: 16, fontWeight: '600' }, stepSubtitle: { color: P.muted, fontSize: 12, lineHeight: 18, marginTop: 4 },
   dates: { gap: 10 }, date: { minWidth: 80, minHeight: 100, padding: 12, gap: 6, alignItems: 'center', borderWidth: 1, borderColor: P.border, borderRadius: 16, backgroundColor: P.background }, selectedDate: { backgroundColor: P.accent, borderColor: P.accentInk }, dateWeek: { color: P.text, fontSize: 12 }, dateDay: { color: P.text, fontSize: 24, fontWeight: '700' }, dateMonth: { color: P.text, fontSize: 11 },
   slots: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 }, slot: { flexBasis: '46%', flexGrow: 1, minHeight: 52, flexDirection: 'row', gap: 7, alignItems: 'center', justifyContent: 'center', padding: 10, backgroundColor: P.background, borderWidth: 1, borderColor: P.border, borderRadius: 14 }, selectedSlot: { backgroundColor: P.accent, borderColor: P.accentInk }, slotText: { color: P.text, fontSize: 13, fontWeight: '600' },
   input: { minHeight: 110, borderWidth: 1, borderColor: P.border, borderRadius: 14, backgroundColor: P.background, color: P.text, fontSize: 14, lineHeight: 22, padding: 14, textAlignVertical: 'top' }, counter: { color: P.muted, fontSize: 11, textAlign: 'right', marginTop: -8 },

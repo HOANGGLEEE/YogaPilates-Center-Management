@@ -104,15 +104,6 @@ function verify(token, allowExpired = false) {
   return payload;
 }
 
-function requireGateKey(req, res) {
-  const configured = process.env.CHECKIN_GATE_KEY;
-  if (configured && req.get('x-gate-key') !== configured) {
-    res.status(401).json({ message: 'Gate key không hợp lệ', code: 'GATE_UNAUTHORIZED' });
-    return false;
-  }
-  return true;
-}
-
 // The short code identifies the existing QR row; its signature binds it to that token.
 function shortCode(id, token) {
   const signature = crypto.createHmac('sha256', signingSecret())
@@ -235,14 +226,6 @@ const CheckinController = {
     });
   },
 
-  // Scanning only previews; /admin/confirm is the sole gate insertion action.
-  scan: (req, res) => CheckinController.preview(req, res),
-
-  checkout: (req, res) => {
-    if (!requireGateKey(req, res)) return;
-    adminCheckout(req, res);
-  },
-
   getHistoryByAccount: (req, res) => {
     const accountId = positiveInteger(req.params.TaiKhoanID);
     if (!accountId) return res.status(400).json({ message: 'TaiKhoanID không hợp lệ' });
@@ -263,82 +246,6 @@ const CheckinController = {
       res.json(result);
     });
   },
-
-  getById: (req, res) => {
-    const id = req.params.CheckInID;
-
-    Checkin.getById(id, (err, result) => {
-      if (err) {
-        return res.status(500).json({
-          message: 'Lỗi khi lấy dữ liệu',
-          error: err
-        });
-      }
-
-      if (!result || result.length === 0) {
-        return res.status(404).json({
-          message: 'Không tìm thấy dữ liệu'
-        });
-      }
-
-      res.json(result[0]);
-    });
-  },
-
-  create: (req, res) => {
-    const data = req.body;
-
-    Checkin.insert(data, (err, result) => {
-      if (err) {
-        return res.status(500).json({
-          message: 'Thêm dữ liệu thất bại',
-          error: err
-        });
-      }
-
-      res.status(201).json({
-        message: 'Thêm dữ liệu thành công',
-        data: result
-      });
-    });
-  },
-
-  update: (req, res) => {
-    const id = req.params.CheckInID;
-    const data = req.body;
-
-    Checkin.update(data, id, (err, result) => {
-      if (err) {
-        return res.status(500).json({
-          message: 'Cập nhật thất bại',
-          error: err
-        });
-      }
-
-      res.json({
-        message: 'Cập nhật thành công',
-        data: result
-      });
-    });
-  },
-
-  delete: (req, res) => {
-    const id = req.params.CheckInID;
-
-    Checkin.delete(id, (err, result) => {
-      if (err) {
-        return res.status(500).json({
-          message: 'Xóa thất bại',
-          error: err
-        });
-      }
-
-      res.json({
-        message: 'Xóa thành công',
-        data: result
-      });
-    });
-  }
 
 };
 

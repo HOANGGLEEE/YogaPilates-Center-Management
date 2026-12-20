@@ -121,11 +121,6 @@ export default function CheckInHistoryPage() {
           )}
           note="Trong trang hiện tại"
         />
-        <MetricCard
-          label="HARDWARE / FACEID"
-          value="—"
-          note="Chưa có dữ liệu trong DB"
-        />
       </section>
       <section className="history-filters">
         <div className="chips">
@@ -192,7 +187,7 @@ export default function CheckInHistoryPage() {
       </section>
       <section className="audit-card">
         <header>
-          <h2>⌕ DỮ LIỆU CHECK-IN TỪ MYSQL</h2>
+          <h2>⌕ LỊCH SỬ CHECK-IN</h2>
         </header>
         {loading && <div className="empty-state">Đang tải...</div>}
         {error && <div className="empty-state">{error}</div>}

@@ -1,32 +1,41 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { MetricCard } from '../components/AdminLayout'
+import { Pagination } from '../components/MemberUi'
 import { money } from '../data/admin-utils'
+import { dashboardDate } from '../data/dashboard'
+import { searchText } from '../services/catalog'
 import {
   confirmPayment,
   cancelPayment,
   getRegistrations,
+  paymentMethod,
+  paymentStatus,
+  registrationStatus,
   renewRegistration,
   type Contract,
   type ContractStatus,
 } from '../services/registrations'
 
+const PAGE_SIZE = 5
 const statusFilters = [
-  'Tất cả đơn',
-  'PENDING',
-  'ACTIVE',
-  'SẮP HẾT HẠN',
-  'EXPIRED',
-  'CANCELLED',
-]
+  ['ALL', 'Tất cả đăng ký'],
+  ['PENDING', 'Chờ thanh toán'],
+  ['ACTIVE', 'Đang hiệu lực'],
+  ['EXPIRING', 'Sắp hết hạn'],
+  ['EXPIRED', 'Hết hạn'],
+  ['CANCELLED', 'Đã hủy'],
+] as const
+const expiringSoon = (c: Contract) => c.status === 'ACTIVE' && (c.daysLeft ?? 0) <= 30
+const matchesStatus = (c: Contract, filter: string) =>
+  filter === 'ALL' || c.status === filter || (filter === 'EXPIRING' && expiringSoon(c))
+
 export default function RegistrationsPage() {
   const [contracts, setContracts] = useState<Contract[]>([])
   const [selected, setSelected] = useState(0)
-  const [ids, setIds] = useState<number[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [filter, setFilter] = useState('Tất cả đơn')
+  const [filter, setFilter] = useState('ALL')
   const [search, setSearch] = useState('')
-  const [branch, setBranch] = useState('all')
   const [payment, setPayment] = useState('all')
   const [page, setPage] = useState(1)
   const [toast, setToast] = useState('')
@@ -58,133 +67,96 @@ export default function RegistrationsPage() {
     () =>
       contracts.filter(
         (c) =>
-          (filter === 'Tất cả đơn' ||
-            c.status === filter ||
-            (filter === 'SẮP HẾT HẠN' &&
-              c.status === 'ACTIVE' &&
-              (c.daysLeft ?? 0) <= 30)) &&
+          matchesStatus(c, filter) &&
           (!search ||
-            `${c.code} ${c.member} ${c.phone} ${c.coach}`
-              .toLowerCase()
-              .includes(search.toLowerCase())) &&
-          (branch === 'all' || c.branch.includes(branch)) &&
+            searchText(`${c.code} ${c.member} ${c.phone} ${c.packageName}`).includes(searchText(search))) &&
           (payment === 'all' || c.paymentMethod === payment)
       ),
-    [contracts, filter, search, branch, payment]
+    [contracts, filter, search, payment]
   )
-  const pageRows = filtered.slice((page - 1) * 5, page * 5),
-    detail = contracts.find((c) => c.id === selected) || contracts[0]
-  const toggleAll = () =>
-    setIds(
-      pageRows.every((c) => ids.includes(c.id))
-        ? ids.filter((id) => !pageRows.some((c) => c.id === id))
-        : [...new Set([...ids, ...pageRows.map((c) => c.id)])]
-    )
+  const currentPage = Math.min(page, Math.max(1, Math.ceil(filtered.length / PAGE_SIZE)))
+  const pageRows = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+  // The detail panel follows the current filter so it never shows a hidden registration.
+  const detail = filtered.find((c) => c.id === selected) || filtered[0]
+  const today = dashboardDate(new Date())
   return (
     <div className="admin-page registrations-page">
       <header className="page-heading">
         <div>
           <p>
-            VẬN HÀNH CHÍNH　›　GÓI TẬP & HĐ　›　<b>QUẢN LÝ ĐĂNG KÝ GÓI TẬP</b>
+            GÓI TẬP　›　<b>QUẢN LÝ ĐĂNG KÝ</b>
           </p>
-          <h1>QUẢN LÝ ĐĂNG KÝ GÓI TẬP & HỢP ĐỒNG</h1>
+          <h1>Quản lý đăng ký gói tập</h1>
           <span className="pending-badge">
-            ● {contracts.filter((c) => c.status === 'PENDING').length} đơn chờ
+            ● {contracts.filter((c) => c.status === 'PENDING').length} đăng ký chờ
             thanh toán
           </span>
         </div>
         <div className="heading-actions">
-          <button onClick={() => notify('Chức năng sẽ kết nối backend sau')}>
-            ◉ Xuất báo cáo hợp đồng
-          </button>
-          <button disabled>✓ Duyệt nhanh hàng loạt ({ids.length})</button>
-          <button
-            className="primary"
-            onClick={() =>
-              notify('Đăng ký mới được tạo từ flow mua gói của hội viên')
-            }
-          >
-            ⊕ Tạo hợp đồng mới
+          <button disabled={loading} onClick={() => { setLoading(true); void load() }}>
+            ↻ Làm mới
           </button>
         </div>
       </header>
       <section className="metrics-grid">
         <MetricCard
           label="ĐĂNG KÝ MỚI HÔM NAY"
-          value={String(
-            contracts.filter((c) =>
-              c.time.startsWith(new Date().toISOString().slice(0, 10))
-            ).length
-          )}
-          note="Dữ liệu đăng ký thực từ hệ thống"
+          value={String(contracts.filter((c) => dashboardDate(c.time) === today).length)}
+          note="Theo giờ Việt Nam"
         />
         <MetricCard
-          label="ĐANG CHỜ DUYỆT / KÝ SỐ"
+          label="ĐANG CHỜ THANH TOÁN"
           value={String(contracts.filter((c) => c.status === 'PENDING').length)}
-          note="Chưa được kích hoạt khi thanh toán chưa SUCCESS"
+          note="Gói được kích hoạt sau khi xác nhận thanh toán"
           tone="error"
         />
         <MetricCard
-          label="ĐÃ KÍCH HOẠT"
+          label="ĐANG HIỆU LỰC"
           value={String(contracts.filter((c) => c.status === 'ACTIVE').length)}
-          note={`${contracts.filter((c) => c.status === 'ACTIVE' && (c.daysLeft ?? 0) <= 30).length} gói sắp hết hạn`}
+          note={`${contracts.filter(expiringSoon).length} gói hết hạn trong 30 ngày`}
           tone="mint"
-        />
-        <MetricCard
-          label="TỶ LỆ CHỐT TRỰC TUYẾN"
-          value="64.2%"
-          note="+5.4% MoM · App: 270 | Web: 150"
         />
       </section>
       <section className="filter-panel contract-filters">
         <div className="chips">
-          {statusFilters.map((s) => (
+          {statusFilters.map(([key, label]) => (
             <button
-              className={filter === s ? 'selected' : ''}
+              className={filter === key ? 'selected' : ''}
               onClick={() => {
-                setFilter(s)
+                setFilter(key)
                 setPage(1)
               }}
-              key={s}
+              key={key}
             >
-              {s}{' '}
-              <small>
-                {s === 'Tất cả đơn'
-                  ? contracts.length
-                  : contracts.filter(
-                      (c) =>
-                        c.status === s ||
-                        (s === 'SẮP HẾT HẠN' &&
-                          c.status === 'ACTIVE' &&
-                          (c.daysLeft ?? 0) <= 30)
-                    ).length}
-              </small>
+              {label} <small>{contracts.filter((c) => matchesStatus(c, key)).length}</small>
             </button>
           ))}
-          <span>CẬP NHẬT LÚC: 15:42:09　↻</span>
         </div>
         <div className="filter-row">
           <label>
             ⌕
             <input
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Tìm theo mã HĐ, Họ tên, Số điện thoại hoặc Coach..."
+              onChange={(e) => {
+                setSearch(e.target.value)
+                setPage(1)
+              }}
+              placeholder="Tìm theo mã đăng ký, họ tên, số điện thoại hoặc gói tập..."
             />
           </label>
-          <select value={branch} onChange={(e) => setBranch(e.target.value)}>
-            <option value="all">Tất cả 4 Cơ sở hoạt động</option>
-            <option>Vincom</option>
-            <option>Thảo Điền</option>
-            <option>Crescent</option>
+          <select
+            aria-label="Phương thức thanh toán"
+            value={payment}
+            onChange={(e) => {
+              setPayment(e.target.value)
+              setPage(1)
+            }}
+          >
+            <option value="all">Mọi phương thức thanh toán</option>
+            <option value="CHUYEN_KHOAN">Chuyển khoản</option>
+            <option value="THE">Thẻ</option>
+            <option value="TIEN_MAT">Tiền mặt</option>
           </select>
-          <select value={payment} onChange={(e) => setPayment(e.target.value)}>
-            <option value="all">Cổng thanh toán</option>
-            <option value="CHUYEN_KHOAN">CHUYEN_KHOAN</option>
-            <option value="THE">THE</option>
-            <option value="TIEN_MAT">TIEN_MAT</option>
-          </select>
-          <button>▣ Tháng này</button>
         </div>
       </section>
       {loading && <div className="empty-state">Đang tải dữ liệu...</div>}
@@ -192,36 +164,16 @@ export default function RegistrationsPage() {
       <div className="contracts-layout">
         <section>
           <div className="table-caption">
-            <b>DANH SÁCH ĐƠN & HỢP ĐỒNG GẦN NHẤT</b>
-            <label>
-              Chọn hàng loạt:{' '}
-              <input
-                type="checkbox"
-                checked={
-                  !!pageRows.length && pageRows.every((c) => ids.includes(c.id))
-                }
-                onChange={toggleAll}
-              />
-            </label>
+            <b>DANH SÁCH ĐĂNG KÝ GẦN NHẤT</b>
           </div>
           <div className="contract-table-wrap">
             <table className="contract-table">
               <thead>
                 <tr>
-                  <th>
-                    <input
-                      type="checkbox"
-                      checked={
-                        !!pageRows.length &&
-                        pageRows.every((c) => ids.includes(c.id))
-                      }
-                      onChange={toggleAll}
-                    />
-                  </th>
-                  <th>MÃ HĐ & THỜI GIAN</th>
-                  <th>HỘI VIÊN & ĐỊNH DANH</th>
-                  <th>GÓI TẬP ĐĂNG KÝ</th>
-                  <th>TRỊ GIÁ HĐ</th>
+                  <th>MÃ ĐĂNG KÝ & THỜI GIAN</th>
+                  <th>HỘI VIÊN</th>
+                  <th>GÓI TẬP</th>
+                  <th>GIÁ TRỊ</th>
                   <th>THANH TOÁN</th>
                   <th>TRẠNG THÁI</th>
                   <th>THAO TÁC</th>
@@ -230,23 +182,10 @@ export default function RegistrationsPage() {
               <tbody>
                 {pageRows.map((c) => (
                   <tr
-                    className={selected === c.id ? 'selected-row' : ''}
+                    className={detail?.id === c.id ? 'selected-row' : ''}
                     onClick={() => setSelected(c.id)}
                     key={c.id}
                   >
-                    <td onClick={(e) => e.stopPropagation()}>
-                      <input
-                        type="checkbox"
-                        checked={ids.includes(c.id)}
-                        onChange={() =>
-                          setIds(
-                            ids.includes(c.id)
-                              ? ids.filter((x) => x !== c.id)
-                              : [...ids, c.id]
-                          )
-                        }
-                      />
-                    </td>
                     <td>
                       <b className="contract-code">{c.code}</b>
                       <small>{c.time}</small>
@@ -264,63 +203,32 @@ export default function RegistrationsPage() {
                     </td>
                     <td>
                       <b>{c.packageName}</b>
-                      <small>{c.coach}</small>
+                      <small>{c.duration}</small>
                     </td>
                     <td>
                       <strong>{money(c.value)}</strong>
-                      <small>
-                        {c.discount
-                          ? `Ưu đãi -${money(c.discount)}`
-                          : 'Nguyên giá'}
-                      </small>
                     </td>
                     <td>
-                      {c.paymentId ? (
-                        <>
-                          {c.paymentMethod} · {c.paymentStatus}
-                        </>
-                      ) : (
-                        'Chưa có yêu cầu thanh toán'
-                      )}
+                      {c.paymentId
+                        ? `${paymentMethod(c.paymentMethod)} · ${paymentStatus(c.paymentStatus)}`
+                        : 'Chưa có yêu cầu thanh toán'}
                     </td>
                     <td>
                       <span className={`status ${statusClass(c.status)}`}>
-                        ● {c.status}
+                        ● {registrationStatus(c.status)}
                       </span>
                     </td>
                     <td>
-                      <button onClick={() => setSelected(c.id)}>◉</button>
+                      <button aria-label={`Xem đăng ký ${c.code}`} onClick={() => setSelected(c.id)}>◉</button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <div className="pagination table-page">
-              <span>
-                Hiển thị {(page - 1) * 5 + 1} -{' '}
-                {Math.min(page * 5, filtered.length)} trên tổng số{' '}
-                <b>{filtered.length}</b> hợp đồng đăng ký
-              </span>
-              <div>
-                <button onClick={() => setPage(Math.max(1, page - 1))}>
-                  ‹
-                </button>
-                {[1, 2, 3].map((p) => (
-                  <button
-                    className={page === p ? 'current' : ''}
-                    onClick={() => setPage(p)}
-                    key={p}
-                  >
-                    {p}
-                  </button>
-                ))}
-                <span>…</span>
-                <button onClick={() => setPage(5)}>88</button>
-                <button onClick={() => setPage(Math.min(5, page + 1))}>
-                  ›
-                </button>
-              </div>
-            </div>
+            {!loading && !filtered.length && (
+              <div className="empty-state">Không có đăng ký phù hợp.</div>
+            )}
+            <Pagination page={currentPage} total={filtered.length} size={PAGE_SIZE} onChange={setPage} />
           </div>
         </section>
         {detail && (
@@ -371,16 +279,10 @@ export default function RegistrationsPage() {
                 setConfirmingPaymentId(null)
               }
             }}
-            onPdf={() => notify('File PDF ký số sẽ kết nối backend sau')}
           />
         )}
       </div>
-      <footer className="ops-footer">
-        ● Hạ tầng NAPAS 24/7: <b>Bình thường (100% Khớp lệnh)</b>　 ● Dịch vụ
-        chữ ký số VNPT CA: <b>Sẵn sàng</b>　 ● Đồng bộ cổng Turnstile:{' '}
-        <b>4/4 Chi nhánh online</b>
-      </footer>
-      {toast && <div className="toast">✓ {toast}</div>}
+      {toast && <div className="toast">{toast}</div>}
     </div>
   )
 }
@@ -398,27 +300,21 @@ function ContractDetail({
   onConfirm,
   onRenew,
   onReject,
-  onPdf,
 }: {
   contract: Contract
   confirming: boolean
   onConfirm: () => void
   onRenew: () => void
   onReject: () => void
-  onPdf: () => void
 }) {
   return (
     <aside className="contract-detail">
       <header>
-        <h2>♢ CHI TIẾT ĐƠN DUYỆT #{c.id}</h2>
+        <h2>♢ CHI TIẾT ĐĂNG KÝ {c.code}</h2>
         <span>
-          {c.paymentId ? (
-            <>
-              {c.paymentMethod} · {c.paymentStatus}
-            </>
-          ) : (
-            'Chưa có yêu cầu thanh toán'
-          )}
+          {c.paymentId
+            ? `${paymentMethod(c.paymentMethod)} · ${paymentStatus(c.paymentStatus)}`
+            : 'Chưa có yêu cầu thanh toán'}
         </span>
       </header>
       <div className="detail-member">
@@ -426,10 +322,10 @@ function ContractDetail({
         <div>
           <b>{c.member}</b>
           <small>
-            CCCD: {c.cccd} · {c.age} tuổi
+            {c.memberId}
+            {c.phone ? ` · ${c.phone}` : ''}
           </small>
         </div>
-        <button>⌕</button>
       </div>
       <dl>
         <div>
@@ -437,15 +333,11 @@ function ContractDetail({
           <dd>{c.packageName}</dd>
         </div>
         <div>
-          <dt>Cơ sở đăng ký:</dt>
-          <dd>{c.branch}</dd>
+          <dt>Thời hạn:</dt>
+          <dd className="mint">{c.duration}</dd>
         </div>
         <div>
-          <dt>Sales tư vấn:</dt>
-          <dd className="mint">{c.coach}</dd>
-        </div>
-        <div>
-          <dt>Kỳ hạn hợp đồng:</dt>
+          <dt>Hiệu lực:</dt>
           <dd>{c.term}</dd>
         </div>
         <div>
@@ -457,36 +349,9 @@ function ContractDetail({
       </dl>
       <div className="receipt">
         <p>
-          <span>Giá niêm yết:</span>
-          {money(c.listPrice)}
-        </p>
-        <p>
-          <span>Discount:</span>
-          <b>-{money(c.discount)}</b>
-        </p>
-        <p>
           <strong>Tổng thanh toán:</strong>
           <strong>{money(c.paymentAmount)}</strong>
         </p>
-      </div>
-      <div className="signature">
-        <header>
-          <span>CHỮ KÝ ĐIỆN TỬ</span>
-          <b>✓ Đã ký OTP qua App</b>
-        </header>
-        <div>
-          〰〰〰　<small>Sign-ID: 0x88F1...90A</small>
-        </div>
-      </div>
-      <div className="qr">
-        <b>▦</b>
-        <span>
-          <strong>Cổng Turnstile Tự Động</strong>
-          <small>
-            QR check-in sẽ tự kích hoạt ngay trên Mobile App hội viên sau khi
-            duyệt.
-          </small>
-        </span>
       </div>
       {c.status === 'PENDING' &&
       c.paymentStatus === 'PENDING' &&
@@ -506,16 +371,15 @@ function ContractDetail({
         </button>
       ) : (
         <button className="approve" disabled>
-          THANH TOÁN {c.paymentStatus}
+          THANH TOÁN: {paymentStatus(c.paymentStatus).toUpperCase()}
         </button>
       )}
       <div className="detail-actions">
         {c.status === 'ACTIVE' && c.paymentStatus === 'SUCCESS' && (
           <button onClick={onRenew}>↻ GIA HẠN GÓI</button>
         )}
-        <button onClick={onPdf}>◉ FILE PDF KÝ SỐ</button>
         {c.status === 'PENDING' && c.paymentStatus === 'PENDING' && c.paymentId && (
-          <button disabled={confirming} onClick={onReject}>⊗ TỪ CHỐI DUYỆT</button>
+          <button disabled={confirming} onClick={onReject}>⊗ TỪ CHỐI ĐĂNG KÝ</button>
         )}
       </div>
     </aside>

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BackendImage from '@/components/backend-image';
+import TrainerReviews from '@/components/pt-reviews';
 import { Palette as P, trainerPlaceholder } from '@/constants/theme';
 import { getPTDetail, type ApiPT } from '@/lib/pt-api';
 
@@ -21,7 +22,7 @@ export default function PTDetailScreen() {
     getPTDetail(ptId).then(row => {
       if (active) { setTrainer(row); setError(''); }
     }).catch(loadError => {
-      if (active) { setTrainer(null); setError(loadError instanceof Error ? loadError.message : 'Không tải được hồ sơ PT.'); }
+      if (active) { setTrainer(null); setError(loadError instanceof Error ? loadError.message : 'Không tải được hồ sơ hướng dẫn viên.'); }
     });
     return () => { active = false; };
   }, [ptId, validId]);
@@ -30,7 +31,7 @@ export default function PTDetailScreen() {
   return <SafeAreaView style={s.safe} edges={['top', 'bottom']}>
     <View style={s.header}>
       <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={s.back} onPress={back}><Ionicons name="arrow-back" size={22} color={P.text} /></Pressable>
-      <Text style={s.headerTitle}>Chi tiết PT</Text><View style={s.headerSpacer} />
+      <Text style={s.headerTitle}>Hồ sơ hướng dẫn viên</Text><View style={s.headerSpacer} />
     </View>
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
       {validId && trainer === undefined ? <View style={s.state}><ActivityIndicator color={P.accentInk} /><Text style={s.muted}>Đang tải hồ sơ hướng dẫn viên…</Text></View> : null}
@@ -57,11 +58,12 @@ export default function PTDetailScreen() {
           <View style={s.contact}><Ionicons name="mail-outline" size={20} color={P.accentInk} /><View style={s.grow}><Text style={s.contactLabel}>Email</Text><Text selectable style={s.contactValue}>{trainer.Email || 'Chưa cập nhật'}</Text></View></View>
           <View style={[s.contact, s.contactLast]}><Ionicons name="call-outline" size={20} color={P.accentInk} /><View style={s.grow}><Text style={s.contactLabel}>Số điện thoại</Text><Text selectable style={s.contactValue}>{trainer.SoDienThoai || 'Chưa cập nhật'}</Text></View></View>
         </View>
+        <TrainerReviews key={ptId} ptId={ptId} />
       </> : null}
     </ScrollView>
     {trainer ? <View style={s.footer}>
       <View style={s.priceRow}><View><Text style={s.muted}>Giá hướng dẫn</Text><Text style={s.price}>{money(trainer.GiaThue)} <Text style={s.unit}>/ buổi</Text></Text></View><View style={s.priceBadge}><Text style={s.pillText}>TẬP RIÊNG 1–1</Text></View></View>
-      <Pressable accessibilityRole="button" accessibilityLabel="Chọn lịch tập với PT" style={s.primary} onPress={() => router.push({ pathname: '/pt-booking', params: { trainerId: String(trainer.PTID) } })}><Ionicons name="calendar-outline" size={20} color={P.text} /><Text style={s.primaryText}>Chọn lịch tập với PT</Text><Ionicons name="arrow-forward" size={18} color={P.text} /></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Chọn lịch hướng dẫn" style={s.primary} onPress={() => router.push({ pathname: '/pt-booking', params: { trainerId: String(trainer.PTID) } })}><Ionicons name="calendar-outline" size={20} color={P.text} /><Text style={s.primaryText}>Chọn lịch hướng dẫn</Text><Ionicons name="arrow-forward" size={18} color={P.text} /></Pressable>
     </View> : null}
   </SafeAreaView>;
 }
@@ -75,9 +77,9 @@ const s = StyleSheet.create({
   photo: { width: '100%', height: 235, backgroundColor: P.soft },
   identity: { padding: 22, gap: 12 }, pill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: P.soft, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 9 },
   pillText: { color: P.accentInk, fontSize: 10, fontWeight: '700', letterSpacing: .4 },
-  name: { color: P.text, fontSize: 28, lineHeight: 35, fontWeight: '700' }, intro: { color: P.muted, fontSize: 14, lineHeight: 21 },
+  name: { color: P.text, fontSize: 28, lineHeight: 37, fontWeight: '500' }, intro: { color: P.muted, fontSize: 14, lineHeight: 21 },
   card: { backgroundColor: P.surface, borderWidth: 1, borderColor: P.border, borderRadius: 22, padding: 20, gap: 14 },
-  sectionHeading: { flexDirection: 'row', gap: 10, alignItems: 'center' }, sectionIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: P.soft, alignItems: 'center', justifyContent: 'center' }, sectionTitle: { color: P.text, fontSize: 17, fontWeight: '600' },
+  sectionHeading: { flexDirection: 'row', gap: 10, alignItems: 'center' }, sectionIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: P.sageSurface, alignItems: 'center', justifyContent: 'center' }, sectionTitle: { color: P.text, fontSize: 17, fontWeight: '600' },
   body: { color: P.text, fontSize: 15, lineHeight: 24 },
   contact: { flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: 10 }, contactLast: { borderTopWidth: 1, borderTopColor: P.border, paddingTop: 18 }, grow: { flex: 1 }, contactLabel: { color: P.muted, fontSize: 12, marginBottom: 5 }, contactValue: { color: P.text, fontSize: 14, lineHeight: 21 },
   footer: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 14, paddingBottom: 16, backgroundColor: P.surface, borderTopWidth: 1, borderTopColor: P.border, gap: 12 },

@@ -1,15 +1,6 @@
 const db = require("../common/db");
 
-const Sanpham = (sanpham) => {
-  this.SanPhamID = sanpham.SanPhamID;
-  this.DanhMucID = sanpham.DanhMucID;
-  this.TenSanPham = sanpham.TenSanPham;
-  this.MoTa = sanpham.MoTa;
-  this.GiaBan = sanpham.GiaBan;
-  this.DonViTinh = sanpham.DonViTinh;
-  this.HinhAnh = sanpham.HinhAnh;
-  this.TrangThai = sanpham.TrangThai;
-};
+const Sanpham = {};
 
 Sanpham.getById = (SanPhamID, callback) => {
   const sqlString = "SELECT * FROM `sanpham` WHERE `SanPhamID` = ?";

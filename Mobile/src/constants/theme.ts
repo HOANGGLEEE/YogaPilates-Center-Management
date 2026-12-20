@@ -10,6 +10,9 @@ import { Platform } from 'react-native';
 export const Palette = {
   background: '#F7F3EC',
   accent: '#D9B7A5',
+  sage: '#B8C4AF',
+  sageSurface: '#EAF0E6',
+  sageInk: '#4F644A',
   surface: '#FFFCF8',
   soft: '#EFE3DA',
   border: '#E8DCD1',
@@ -104,4 +107,4 @@ export const AuthColors = {
 } as const;
 
 export const AuthSpacing = { xs: 8, sm: 12, md: 16, lg: 24, xl: 32 } as const;
-export const AuthRadius = { sm: 4, md: 8, lg: 12, xl: 16, full: 9999 } as const;
+export const AuthRadius = { sm: 10, md: 14, lg: 18, xl: 24, full: 9999 } as const;

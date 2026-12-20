@@ -1,8 +1,14 @@
 node_modules/
 .env
+storage/employee-documents/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .DS_Store
 uploads/*
 !uploads/.gitkeep
+!uploads/pt/
+uploads/pt/*
+!uploads/pt/certificates/
+uploads/pt/certificates/*
+!uploads/pt/certificates/yoga-pilates-demo-certificates-10-pt.pdf

@@ -103,9 +103,11 @@ export async function loadOrderDetail(id: number, signal: AbortSignal) {
 export function deliveryPayload(form: FormData) {
   const address = String(form.get('address') || '').trim()
   const note = String(form.get('note') || '').trim()
+  // Backend từ chối địa chỉ rỗng, nên báo ngay trên form thay vì gửi null.
+  if (!address) throw new Error('Vui lòng nhập địa chỉ giao hàng.')
   if (address.length > 255 || note.length > 500)
     throw new Error('Địa chỉ tối đa 255 ký tự, ghi chú tối đa 500 ký tự.')
-  return { DiaChiGiaoHang: address || null, GhiChu: note || null }
+  return { DiaChiGiaoHang: address, GhiChu: note || null }
 }
 export function validateTransition(
   order: Order,

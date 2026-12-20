@@ -31,6 +31,14 @@ function screen() {
       };
       if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx };
       if (name.endsWith('/AdminLayout')) return { MetricCard: 'MetricCard', Modal: 'Modal' };
+      if (name.endsWith('/PersonAvatar')) return { __esModule: true, default: 'PersonAvatar' };
+      if (name.endsWith('/checkin-search')) {
+        const exports = {};
+        vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname, '../src/services/checkin-search.ts'), 'utf8'), {
+          compilerOptions: { module: ts.ModuleKind.CommonJS },
+        }).outputText, { exports });
+        return exports;
+      }
       if (name.endsWith('/images')) return { resolveBackendImageUrl: value => value && `http://backend:3000${value}` };
       if (name.endsWith('/checkins')) return {
         async getTodayCheckIns() {
@@ -75,9 +83,10 @@ test('Web renders checkout, confirms the selected session ID, refreshes metrics 
   actions[1].props.onClick(); // Same HoiVienID, but CheckInID 9 rather than 7.
   tree = page.render();
   assert.ok(nodes(tree).some(node => node.type === 'Modal'));
+  assert.equal(nodes(tree).find(node => node.type === 'PersonAvatar').props.image, '/uploads/members/avatar.png');
   assert.equal(nodes(tree).find(node => node.type === 'img').props.src, 'http://backend:3000/uploads/members/avatar.png');
-  assert.ok(button(tree, 'HỦY'));
-  button(tree, 'XÁC NHẬN CHECK-OUT').props.onClick();
+  assert.ok(button(tree, 'Hủy'));
+  button(tree, 'Xác nhận check-out').props.onClick();
   await flush();
   assert.deepEqual(page.checkedOut, [9]);
   assert.equal(page.refreshes, 2);
@@ -97,7 +106,7 @@ test('successful checkout updates Web immediately even if refresh fails', async 
   await flush();
   button(page.render(), 'CHECK-OUT').props.onClick();
   page.failRefresh();
-  button(page.render(), 'XÁC NHẬN CHECK-OUT').props.onClick();
+  button(page.render(), 'Xác nhận check-out').props.onClick();
   await flush();
   const tree = page.render();
   assert.equal(nodes(tree).find(node => node.props?.label === 'ĐANG CÓ MẶT').props.value, '1');

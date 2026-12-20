@@ -9,7 +9,6 @@ router.get('/current/account/:TaiKhoanID', DangkygoitapController.getCurrentByAc
 router.get('/owned/account/:TaiKhoanID', DangkygoitapController.getOwnedByAccount);
 router.get('/pending/account/:TaiKhoanID', DangkygoitapController.getPendingByAccount);
 router.get('/detail/:DangKyID', DangkygoitapController.getDetailById);
-router.get('/:DangKyID', DangkygoitapController.getById);
 router.post('/register', DangkygoitapController.register);
 router.post('/:DangKyID/renew', DangkygoitapController.renew);
 

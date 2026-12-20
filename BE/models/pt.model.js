@@ -1,18 +1,6 @@
 const db = require("../common/db");
 
-const Pt = (pt) => {
-  this.PTID = pt.PTID;
-  this.HoTen = pt.HoTen;
-  this.NgaySinh = pt.NgaySinh;
-  this.GioiTinh = pt.GioiTinh;
-  this.SoDienThoai = pt.SoDienThoai;
-  this.Email = pt.Email;
-  this.ChuyenMon = pt.ChuyenMon;
-  this.KinhNghiem = pt.KinhNghiem;
-  this.GiaThue = pt.GiaThue;
-  this.AnhDaiDien = pt.AnhDaiDien;
-  this.TrangThai = pt.TrangThai;
-};
+const Pt = {};
 
 Pt.getById = (PTID, callback) => {
   const sqlString = "SELECT * FROM `pt` WHERE `PTID` = ?";
@@ -25,7 +13,7 @@ Pt.getById = (PTID, callback) => {
 };
 
 Pt.getAll = (callback) => {
-  const sqlString = "SELECT * FROM `pt`";
+  const sqlString = "SELECT PTID, HoTen, NgaySinh, GioiTinh, SoDienThoai, Email, ChuyenMon, KinhNghiem, GiaThue, AnhDaiDien, TrangThai FROM `pt`";
   db.query(sqlString, (err, result) => {
     if (err) {
       return callback(err);
@@ -36,14 +24,14 @@ Pt.getAll = (callback) => {
 
 Pt.getActive = (callback) => {
   db.query(
-    "SELECT * FROM pt WHERE TrangThai = 'ACTIVE' ORDER BY PTID DESC",
+    "SELECT PTID, HoTen, NgaySinh, GioiTinh, SoDienThoai, Email, ChuyenMon, KinhNghiem, GiaThue, AnhDaiDien, TrangThai FROM pt WHERE TrangThai = 'ACTIVE' ORDER BY PTID DESC",
     callback,
   );
 };
 
 Pt.getActiveById = (PTID, callback) => {
   db.query(
-    "SELECT * FROM pt WHERE PTID = ? AND TrangThai = 'ACTIVE' LIMIT 1",
+    "SELECT PTID, HoTen, NgaySinh, GioiTinh, SoDienThoai, Email, ChuyenMon, KinhNghiem, GiaThue, AnhDaiDien, TrangThai FROM pt WHERE PTID = ? AND TrangThai = 'ACTIVE' LIMIT 1",
     [PTID],
     (err, result) => callback(err, result?.[0] ?? null),
   );

@@ -116,6 +116,14 @@ export default function ProductsScreen() {
             />
           }
         >
+          <Pressable
+            style={styles.back}
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
+            accessibilityRole="button"
+            accessibilityLabel="Quay lại"
+          >
+            <FontAwesome name="arrow-left" size={17} color={Palette.text} />
+          </Pressable>
           <Header />
           <View style={styles.intro}>
             <Text style={styles.kicker}>YOGA & PILATES STUDIO SHOP</Text>
@@ -266,6 +274,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Palette.background },
   safeArea: { flex: 1, width: '100%', maxWidth: 540, alignSelf: 'center' },
   content: { paddingHorizontal: 16, paddingBottom: 24 },
+  back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginTop: 8, marginLeft: -12 },
   intro: { marginBottom: 14 },
   kicker: {
     color: Palette.accentInk,

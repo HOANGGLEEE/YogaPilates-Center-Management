@@ -1,15 +1,17 @@
-﻿import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import EmployeeDossier from '../components/EmployeeDossier'
 import { Modal } from '../components/AdminLayout'
 import { Pagination } from '../components/MemberUi'
 import { searchText } from '../services/catalog'
 import { exportCsv, formatDate, useMemberData } from '../services/members'
-import { dateKey } from '../services/trainers'
 import {
   employeeRequest,
   employeeSession,
   employeeStatus,
   loadEmployees,
+  loadEmployeeProfile,
   type Employee,
+  type EmployeeProfile,
 } from '../services/employees'
 
 type Editor = { type: 'profile' | 'access'; row: Employee | null }
@@ -17,13 +19,29 @@ export default function Employees() {
   const { data, loading, error, reload } = useMemberData(loadEmployees)
   const [search, setSearch] = useState(''),
     [role, setRole] = useState(''),
-    [status, setStatus] = useState(''),
+    [status, setStatus] = useState('ACTIVE'),
     [page, setPage] = useState(1)
   const [editor, setEditor] = useState<Editor | null>(null)
+  const [profile, setProfile] = useState<EmployeeProfile | null>(null)
+  const [profileError, setProfileError] = useState('')
+  const [documentBusy, setDocumentBusy] = useState(false)
   const [busy, setBusy] = useState(false),
     [saveError, setSaveError] = useState(''),
     [notice, setNotice] = useState('')
   const lock = useRef(false)
+  useEffect(() => {
+    if (editor?.type !== 'profile' || !editor.row) return
+    const controller = new AbortController()
+    setProfile(null)
+    setProfileError('')
+    loadEmployeeProfile(editor.row.NhanVienID, controller.signal).then(row => {
+      if (!controller.signal.aborted) setProfile(row)
+    }).catch(error => {
+      if (!controller.signal.aborted) setProfileError(error instanceof Error ? error.message : String(error))
+    })
+    return () => controller.abort()
+  }, [editor])
+  const profileReady = editor?.type !== 'profile' || !editor.row || profile?.NhanVienID === editor.row.NhanVienID
   const rows = data || []
   const self = employeeSession()?.account.TaiKhoanID
   const filtered = rows.filter(
@@ -40,16 +58,18 @@ export default function Employees() {
   )
   const open = (type: Editor['type'], row: Employee | null) => {
     setSaveError('')
+    setProfile(null)
+    setProfileError('')
     setEditor({ type, row })
   }
   const close = () => {
-    if (!lock.current) setEditor(null)
+    if (!lock.current && !documentBusy) setEditor(null)
   }
-  const current = editor?.row
+  const current = editor?.type === 'profile' && profileReady && editor.row ? profile : editor?.row
   const isSelf = Number(current?.TaiKhoanID) === Number(self)
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!editor || lock.current) return
+    if (!editor || lock.current || documentBusy || !profileReady) return
     const form = new FormData(event.currentTarget)
     const payload = Object.fromEntries(form.entries())
     if (editor.type === 'profile')
@@ -150,9 +170,9 @@ export default function Employees() {
         <>
           <section className="catalog-stats">
             {[
-              ['Tổng nhân viên', rows.length],
+              ['Tổng hồ sơ', rows.length],
               [
-                'Hồ sơ hoạt động',
+                'Đang làm việc',
                 rows.filter((e) => e.TrangThai === 'ACTIVE').length,
               ],
               [
@@ -212,6 +232,7 @@ export default function Employees() {
               onClick={() => {
                 setSearch('')
                 setRole('')
+                // Trang mở với "Hoạt động"; xóa bộ lọc thì hiện cả hồ sơ ngừng hoạt động/bị khóa.
                 setStatus('')
                 setPage(1)
               }}
@@ -327,8 +348,12 @@ export default function Employees() {
           }
           onClose={close}
         >
-          <form className="catalog-form" onSubmit={save}>
-            <fieldset disabled={busy}>
+          {!profileReady && <div className="catalog-state" role={profileError ? 'alert' : 'status'}>
+            <p>{profileError || 'Đang tải hồ sơ nhân viên…'}</p>
+            {profileError && <button type="button" onClick={() => setEditor({ ...editor })}>Thử lại</button>}
+          </div>}
+          <form key={`${editor.type}-${current?.NhanVienID || 'new'}`} className="catalog-form" onSubmit={save}>
+            <fieldset disabled={busy || documentBusy || !profileReady}>
               {editor.type === 'access' ? (
                 <>
                   <p className="catalog-full">
@@ -366,71 +391,9 @@ export default function Employees() {
                       : 'Lưu thay đổi sẽ áp dụng vai trò và trạng thái mới cho tài khoản này.'}
                   </p>
                 </>
-              ) : (
+              ) : profileReady ? (
                 <>
-                  <label className="catalog-full">
-                    Họ tên *
-                    <input
-                      autoFocus
-                      name="HoTen"
-                      required
-                      maxLength={100}
-                      defaultValue={current?.HoTen}
-                    />
-                  </label>
-                  <label>
-                    Điện thoại
-                    <input
-                      name="SoDienThoai"
-                      maxLength={20}
-                      defaultValue={current?.SoDienThoai || ''}
-                    />
-                  </label>
-                  <label>
-                    Email liên hệ
-                    <input
-                      name="Email"
-                      type="email"
-                      maxLength={100}
-                      defaultValue={current?.Email || ''}
-                    />
-                  </label>
-                  <label>
-                    Ngày sinh
-                    <input
-                      name="NgaySinh"
-                      type="date"
-                      defaultValue={dateKey(current?.NgaySinh || '')}
-                    />
-                  </label>
-                  <label>
-                    Giới tính
-                    <select
-                      name="GioiTinh"
-                      defaultValue={current?.GioiTinh || ''}
-                    >
-                      <option value="">Chưa cập nhật</option>
-                      <option value="NAM">Nam</option>
-                      <option value="NU">Nữ</option>
-                      <option value="KHAC">Khác</option>
-                    </select>
-                  </label>
-                  <label>
-                    Chức vụ
-                    <input
-                      name="ChucVu"
-                      maxLength={100}
-                      defaultValue={current?.ChucVu || ''}
-                    />
-                  </label>
-                  <label>
-                    Ngày vào làm
-                    <input
-                      name="NgayVaoLam"
-                      type="date"
-                      defaultValue={dateKey(current?.NgayVaoLam || '')}
-                    />
-                  </label>
+                  <EmployeeDossier profile={editor.row ? profile : null} onBusyChange={setDocumentBusy} />
                   <label>
                     Trạng thái hồ sơ
                     <select
@@ -479,7 +442,7 @@ export default function Employees() {
                     </>
                   )}
                 </>
-              )}
+              ) : null}
             </fieldset>
             {saveError && (
               <p className="catalog-error" role="alert">
@@ -487,10 +450,10 @@ export default function Employees() {
               </p>
             )}
             <footer>
-              <button type="button" disabled={busy} onClick={close}>
+              <button type="button" disabled={busy || documentBusy} onClick={close}>
                 Hủy
               </button>
-              <button className="catalog-primary" disabled={busy}>
+              <button className="catalog-primary" disabled={busy || documentBusy || !profileReady}>
                 {busy ? 'Đang lưu…' : 'Lưu thay đổi'}
               </button>
             </footer>

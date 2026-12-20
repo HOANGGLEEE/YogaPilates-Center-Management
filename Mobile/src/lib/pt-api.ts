@@ -70,6 +70,25 @@ export async function getPTDetail(ptId: number): Promise<ApiPT> {
   return read(await authenticatedFetch(`${baseUrl}/pt/active/${ptId}`));
 }
 
+export type PTReviews = {
+  total: number;
+  average: number;
+  canReview: boolean;
+  mine: { SoSao: number; BinhLuan: string } | null;
+  reviews: { DanhGiaPTID: number; HoTen: string; SoSao: number; BinhLuan: string; CapNhatLuc: string }[];
+};
+
+export async function getPTReviews(ptId: number): Promise<PTReviews> {
+  return read(await authenticatedFetch(`${baseUrl}/pt/${ptId}/reviews`));
+}
+
+export async function savePTReview(ptId: number, SoSao: number, BinhLuan: string): Promise<void> {
+  await read(await authenticatedFetch(`${baseUrl}/pt/${ptId}/reviews`, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ SoSao, BinhLuan }),
+  }));
+}
+
 export async function getAvailablePTSchedules(
   ptId: number
 ): Promise<ApiPTSchedule[]> {

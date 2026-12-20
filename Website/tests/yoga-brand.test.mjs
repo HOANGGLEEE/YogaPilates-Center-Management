@@ -22,6 +22,6 @@ for (const path of [config.icon, config.ios.icon, config.web.favicon,
 assert.match(read('../../Mobile/src/app/order-payment.tsx'), /QAGYM DH/)
 assert.match(read('../../Mobile/src/lib/account-api.ts'), /qa-gym-api-token-v1/)
 assert.match(read('../../Mobile/src/app/index.tsx'), /ClassPreview/)
-assert.match(read('../../Mobile/src/app/package-detail.tsx'), /badge="MINH HỌA"/)
-assert.match(read('../../Mobile/src/app/login.tsx'), /disabled accessibilityState/)
+assert.match(read('../../Mobile/src/app/package-detail.tsx'), /<ClassPreview/)
+assert.doesNotMatch(read('../../Mobile/src/app/login.tsx'), /SocialButtons|handleBiometricLogin/)
 console.log('Yoga branding, navigation, assets and compatibility checks passed')

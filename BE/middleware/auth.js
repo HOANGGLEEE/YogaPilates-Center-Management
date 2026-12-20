@@ -26,8 +26,6 @@ function requireAuth(req, res, next) {
 }
 const requireRole = (...roles) => (req, res, next) => roles.includes(req.auth?.VaiTro)
   ? next() : res.status(403).json({ message: 'Bạn không có quyền thực hiện thao tác này.' });
-const requireSelfOrRole = (param, ...roles) => (req, res, next) =>
-  roles.includes(req.auth?.VaiTro) || Number(req.params[param]) === Number(req.auth?.TaiKhoanID)
-    ? next() : res.status(403).json({ message: 'Không được truy cập dữ liệu của tài khoản khác.' });
 
-module.exports = { secret, signToken, publicAccount, requireAuth, requireRole, requireSelfOrRole };
+// Quyền sở hữu theo tài khoản (account/:id, checkout/:id…) được kiểm tra tập trung ở app.js authorizeApi.
+module.exports = { secret, signToken, publicAccount, requireAuth, requireRole };

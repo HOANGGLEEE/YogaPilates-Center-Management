@@ -469,9 +469,10 @@ function OrderDetail({
             <form className="catalog-form" onSubmit={save}>
               <fieldset disabled={busy}>
                 <label className="catalog-full">
-                  Địa chỉ giao hàng
+                  Địa chỉ giao hàng *
                   <textarea
                     name="address"
+                    required
                     rows={2}
                     maxLength={255}
                     defaultValue={order.DiaChiGiaoHang || ''}

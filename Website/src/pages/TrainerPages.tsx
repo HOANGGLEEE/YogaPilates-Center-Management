@@ -5,6 +5,7 @@ import { Modal } from '../components/AdminLayout'
 import { Pagination } from '../components/MemberUi'
 import { formatDate, money } from '../services/members'
 import { dateKey, ptStatus } from '../services/trainers'
+import { resolveCertificateUrl } from '../services/images'
 import { useTrainerPage, type Mode } from '../services/useTrainerPage'
 
 export default function TrainerPages({
@@ -63,6 +64,7 @@ export default function TrainerPages({
     submit,
     download,
     currentTrainer,
+    profileReady,
     currentShift,
     available,
   } = useTrainerPage(mode)
@@ -444,7 +446,9 @@ export default function TrainerPages({
           }
           onClose={() => { if (!uploading) close() }}
         >
-          <form className="catalog-form" onSubmit={event => { if (uploading) event.preventDefault(); else submit(event) }}>
+          {!profileReady ? <div className="catalog-form">
+            {formError ? <><p className="catalog-error" role="alert">{formError}</p><button type="button" onClick={() => open({ ...editor })}>Thử lại</button></> : <p role="status">Đang tải hồ sơ hướng dẫn viên…</p>}
+          </div> : <form className="catalog-form" onSubmit={event => { if (uploading) event.preventDefault(); else submit(event) }}>
             <fieldset disabled={busy || uploading}>
               {editor.kind === 'trainer' && (
                 <>
@@ -503,6 +507,32 @@ export default function TrainerPages({
                       maxLength={255}
                       defaultValue={currentTrainer?.ChuyenMon || ''}
                     />
+                  </label>
+                  <label>
+                    Số CCCD
+                    <input
+                      name="CCCD"
+                      inputMode="numeric"
+                      autoComplete="off"
+                      maxLength={12}
+                      pattern="[0-9]{12}"
+                      defaultValue={currentTrainer?.CCCD || ''}
+                    />
+                  </label>
+                  <label className="catalog-full">
+                    Đường dẫn chứng chỉ PDF
+                    <input
+                      name="ChungChiNganhNghe"
+                      type="text"
+                      maxLength={1000}
+                      defaultValue={currentTrainer?.ChungChiNganhNghe || ''}
+                      placeholder="https://... hoặc /uploads/pt/certificates/...pdf"
+                    />
+                    {currentTrainer?.ChungChiNganhNghe ? (
+                      <a href={resolveCertificateUrl(currentTrainer.ChungChiNganhNghe)} target="_blank" rel="noreferrer">
+                        Mở chứng chỉ
+                      </a>
+                    ) : null}
                   </label>
                   <label>
                     Giá thuê (VNĐ) *
@@ -696,7 +726,7 @@ export default function TrainerPages({
                 {busy ? 'Đang xử lý…' : 'Xác nhận lưu'}
               </button>
             </footer>
-          </form>
+          </form>}
         </Modal>
       )}
     </div>

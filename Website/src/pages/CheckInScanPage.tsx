@@ -74,7 +74,6 @@ export default function CheckInScanPage({ onShowToday }: { onShowToday: () => vo
         </div>
       </header>
       <section className="checkin-scan-entry">
-        <button type="button" disabled>Quét QR bằng camera — sắp hỗ trợ</button>
         <form onSubmit={lookup}>
           <label htmlFor="checkin-code">Mã ngắn hoặc nội dung QR</label>
           <input id="checkin-code" autoFocus autoComplete="off" maxLength={255}

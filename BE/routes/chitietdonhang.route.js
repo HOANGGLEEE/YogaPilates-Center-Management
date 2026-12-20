@@ -3,10 +3,7 @@ const router = express.Router();
 
 const ChitietdonhangController = require('../controllers/chitietdonhang.controller');
 
+// Chỉ đọc: dòng đơn hàng được tạo trong luồng checkout (shop-checkout.controller).
 router.get('/', ChitietdonhangController.getAll);
-router.get('/:ChiTietDonHangID', ChitietdonhangController.getById);
-router.post('/', ChitietdonhangController.create);
-router.put('/:ChiTietDonHangID', ChitietdonhangController.update);
-router.delete('/:ChiTietDonHangID', ChitietdonhangController.delete);
 
 module.exports = router;

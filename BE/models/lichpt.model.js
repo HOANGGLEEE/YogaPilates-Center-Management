@@ -7,14 +7,7 @@ function lockedError() {
   return error;
 }
 
-const Lichpt = (lichpt) => {
-  this.LichPTID = lichpt.LichPTID;
-  this.PTID = lichpt.PTID;
-  this.NgayLam = lichpt.NgayLam;
-  this.GioBatDau = lichpt.GioBatDau;
-  this.GioKetThuc = lichpt.GioKetThuc;
-  this.TrangThai = lichpt.TrangThai;
-};
+const Lichpt = {};
 
 Lichpt.getById = (LichPTID, callback) => {
   const sqlString = "SELECT * FROM `lichpt` WHERE `LichPTID` = ?";

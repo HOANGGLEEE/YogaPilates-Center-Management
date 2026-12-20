@@ -48,9 +48,29 @@ exports.create = async (req, res) => {
 };
 exports.transition = async (req, res) => {
   if (!positiveId(req.params.PhieuNhapID) || !['COMPLETED', 'CANCELLED'].includes(req.body?.TrangThai)) return res.status(400).json({ message: 'Trạng thái phiếu nhập không hợp lệ.' });
+  const receiptId = Number(req.params.PhieuNhapID);
+  let connection;
   try {
-    const [result] = await db.promise().query("UPDATE phieunhap SET TrangThai = ? WHERE PhieuNhapID = ? AND TrangThai = 'PENDING' AND EXISTS (SELECT 1 FROM chitietphieunhap c WHERE c.PhieuNhapID = phieunhap.PhieuNhapID)", [req.body.TrangThai, Number(req.params.PhieuNhapID)]);
-    if (!result.affectedRows) return res.status(409).json({ message: 'Phiếu đã đổi trạng thái, không tồn tại hoặc chưa có chi tiết hàng.' });
+    connection = await db.promise().getConnection();
+    await connection.beginTransaction();
+    const [result] = await connection.query("UPDATE phieunhap SET TrangThai = ? WHERE PhieuNhapID = ? AND TrangThai = 'PENDING' AND EXISTS (SELECT 1 FROM chitietphieunhap c WHERE c.PhieuNhapID = phieunhap.PhieuNhapID)", [req.body.TrangThai, receiptId]);
+    if (!result.affectedRows) {
+      await connection.rollback();
+      return res.status(409).json({ message: 'Phiếu đã đổi trạng thái, không tồn tại hoặc chưa có chi tiết hàng.' });
+    }
+    // Hoàn tất phiếu là lúc hàng thật sự vào kho: cộng số lượng vào tồn kho của kho nhận trong cùng giao dịch.
+    if (req.body.TrangThai === 'COMPLETED') {
+      await connection.query(`INSERT INTO tonkho (KhoID, SanPhamID, SoLuongTon)
+        SELECT t.KhoID, t.SanPhamID, t.SoLuong FROM (
+          SELECT p.KhoID, c.SanPhamID, SUM(c.SoLuong) AS SoLuong
+          FROM phieunhap p JOIN chitietphieunhap c ON c.PhieuNhapID = p.PhieuNhapID
+          WHERE p.PhieuNhapID = ? GROUP BY p.KhoID, c.SanPhamID) t
+        ON DUPLICATE KEY UPDATE SoLuongTon = SoLuongTon + t.SoLuong`, [receiptId]);
+    }
+    await connection.commit();
     res.json({ message: 'Đã cập nhật phiếu nhập.' });
-  } catch { res.status(500).json({ message: 'Không thể cập nhật phiếu nhập.' }); }
+  } catch {
+    if (connection) await connection.rollback().catch(() => {});
+    res.status(500).json({ message: 'Không thể cập nhật phiếu nhập.' });
+  } finally { connection?.release(); }
 };

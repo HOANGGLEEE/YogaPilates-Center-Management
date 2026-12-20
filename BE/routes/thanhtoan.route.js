@@ -10,6 +10,5 @@ router.get('/registration/:DangKyID', ThanhtoanController.getByRegistration);
 router.post('/package', ThanhtoanController.createPackagePayment);
 router.post('/:ThanhToanID/confirm', ThanhtoanController.confirmPackagePayment);
 router.post('/:ThanhToanID/cancel', ThanhtoanController.cancelPackagePayment);
-router.get('/:ThanhToanID', ThanhtoanController.getById);
 
 module.exports = router;

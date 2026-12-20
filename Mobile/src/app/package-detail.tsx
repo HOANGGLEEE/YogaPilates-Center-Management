@@ -4,7 +4,6 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Image,
-  Modal,
   Pressable,
   ScrollView,
   Share,
@@ -13,7 +12,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { diamondPackage, type PackageClass } from '@/constants/package-detail';
+import ClassPreview from '@/components/class-preview';
 import { type GymPackage } from '@/lib/packages';
 import {
   getActivePackageDetail,
@@ -111,7 +110,6 @@ export default function PackageDetailScreen() {
   const [favorite, setFavoriteState] = useState(false);
   const [studentVerified, setStudentVerified] = useState(false);
   const [toast, setToast] = useState('');
-  const [selectedClass, setSelectedClass] = useState<PackageClass | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const favoriteId = item ? String(item.apiId) : '';
   useEffect(() => {
@@ -148,15 +146,6 @@ export default function PackageDetailScreen() {
     },
     []
   );
-  useEffect(() => {
-    if (!item?.durations.length) return;
-    const legacy = item.durations.find((row) => row.months === Number(duration));
-    setSelectedDurationId((current) =>
-      item.durations.some((row) => row.durationId === current)
-        ? current
-        : (legacy ?? item.durations[0]).durationId ?? null
-    );
-  }, [duration, item]);
   const showToast = useCallback((message: string) => {
     setToast(message);
     if (toastTimer.current) clearTimeout(toastTimer.current);
@@ -186,6 +175,7 @@ export default function PackageDetailScreen() {
     );
   const option =
     item.durations.find((x) => x.durationId === selectedDurationId) ??
+    item.durations.find((row) => row.months === Number(duration)) ??
     item.durations[0];
   async function toggleFavorite() {
     const next = !favorite;
@@ -219,7 +209,7 @@ export default function PackageDetailScreen() {
         >
           <Icon name="arrow-back" color={C.text} size={22} />
         </Pressable>
-        <Text style={s.headerTitle}>EXERCISE DETAIL</Text>
+        <Text style={s.headerTitle}>Chi tiết gói tập</Text>
         <View style={s.headerRight}>
           <Pressable
             accessibilityLabel="Trợ giúp"
@@ -271,7 +261,7 @@ export default function PackageDetailScreen() {
           <Text
             style={{
               color: C.error,
-              fontSize: 11,
+              fontSize: 12,
               lineHeight: 15,
               marginBottom: 10,
             }}
@@ -288,7 +278,7 @@ export default function PackageDetailScreen() {
               </Text>
             </View>
             <View style={s.diamondIcon}>
-              <Icon name="diamond-outline" color={Palette.accentInk} />
+              <Icon name="leaf-outline" color={Palette.accentInk} />
             </View>
           </View>
           <Text style={s.heroKicker}>{item.tier}</Text>
@@ -320,7 +310,7 @@ export default function PackageDetailScreen() {
             </View>
           ) : null}
           <View style={s.durationHead}>
-            <Text style={s.tinyLabel}>THỜI HẠN ĐÓNG GÓI</Text>
+            <Text style={s.tinyLabel}>THỜI HẠN HỘI VIÊN</Text>
           </View>
           <ScrollView
             horizontal
@@ -330,6 +320,8 @@ export default function PackageDetailScreen() {
             {item.durations.map((row) => (
               <Pressable
                 key={row.durationId}
+                accessibilityRole="button"
+                accessibilityState={{ selected: option?.durationId === row.durationId }}
                 onPress={() => setSelectedDurationId(row.durationId ?? null)}
                 style={[
                   s.duration,
@@ -391,62 +383,10 @@ export default function PackageDetailScreen() {
         {!item.privileges.length ? (
           <Text style={s.sectionCopy}>Chưa có quyền lợi được cấu hình.</Text>
         ) : null}
-        <>
-            <SectionHeading
-              title="KHÁM PHÁ YOGA & PILATES"
-              badge="MINH HỌA"
-            />
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={s.classScroll}
-            >
-              {diamondPackage.classes.map((groupClass) => (
-                <Pressable
-                  key={groupClass.id}
-                  style={s.classCard}
-                  onPress={() => setSelectedClass(groupClass)}
-                >
-                  <View style={s.classImageWrap}>
-                    <Image
-                      source={groupClass.image}
-                      style={s.classImage}
-                      resizeMode="cover"
-                    />
-                    <Text style={s.classTag}>{groupClass.tag}</Text>
-                  </View>
-                  <Text style={s.className}>{groupClass.name}</Text>
-                  <Text style={s.classDescription} numberOfLines={2}>
-                    {groupClass.description}
-                  </Text>
-                  <View style={s.classMetrics}>
-                    <Text style={s.classMetric}>
-                      ◷ {groupClass.minutes} Phút
-                    </Text>
-                    <Text style={s.classKcal}>{groupClass.kcal} kcal</Text>
-                  </View>
-                </Pressable>
-              ))}
-            </ScrollView>
-        </>
+        <ClassPreview />
         <View style={s.policyCard}>
-            <View style={s.policyHeading}>
-              <Icon name="shield-checkmark-outline" />
-              <Text style={s.policyTitle}>CAM KẾT & CHÍNH SÁCH LINH HOẠT</Text>
-            </View>
-            {diamondPackage.policies.map((policy) => (
-              <View style={s.policy} key={policy.id}>
-                <Icon
-                  name={policy.icon as keyof typeof Ionicons.glyphMap}
-                  color={C.mint}
-                  size={17}
-                />
-                <View style={{ flex: 1 }}>
-                  <Text style={s.policyName}>{policy.title}</Text>
-                  <Text style={s.policyCopy}>{policy.description}</Text>
-                </View>
-              </View>
-            ))}
+          <Text style={s.policyTitle}>Trước khi đăng ký</Text>
+          <Text style={s.policyCopy}>Kiểm tra thời hạn và quyền lợi của gói bạn chọn. Lịch lớp đang công bố được cập nhật trong mục Lớp học. Liên hệ lễ tân để được tư vấn điều kiện bảo lưu và chuyển nhượng.</Text>
         </View>
       </ScrollView>
       {toast ? (
@@ -505,42 +445,7 @@ export default function PackageDetailScreen() {
           <Icon name="arrow-forward" color={Palette.text} size={17} />
         </Pressable>
       </View>
-      <Modal
-        visible={!!selectedClass}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setSelectedClass(null)}
-      >
-        <View style={s.modalBackdrop}>
-          <View style={s.modalCard}>
-            {selectedClass && (
-              <>
-                <Image source={selectedClass.image} style={s.modalClassImage} />
-                <Text style={s.modalTitle}>{selectedClass.name}</Text>
-                <Text style={s.modalNote}>{selectedClass.description}</Text>
-                <Summary
-                  label="Thời lượng"
-                  value={`${selectedClass.minutes} phút`}
-                />
-                <Summary
-                  label="Năng lượng"
-                  value={`${selectedClass.kcal} kcal`}
-                />
-              </>
-            )}
-            <Action title="ĐÓNG" onPress={() => setSelectedClass(null)} />
-          </View>
-        </View>
-      </Modal>
     </SafeAreaView>
-  );
-}
-function Summary({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={s.summary}>
-      <Text style={s.summaryLabel}>{label}</Text>
-      <Text style={s.summaryValue}>{value}</Text>
-    </View>
   );
 }
 const s = StyleSheet.create({
@@ -554,7 +459,7 @@ const s = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: C.surfaceLow,
   },
-  headerTitle: { color: C.text, fontSize: 14, fontWeight: '800', flex: 1 },
+  headerTitle: { color: C.text, fontSize: 14, fontWeight: '600', flex: 1 },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 13 },
   avatar: {
     width: 29,
@@ -581,8 +486,8 @@ const s = StyleSheet.create({
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: C.lime },
   microText: {
     color: Palette.accentInk,
-    fontSize: 10,
-    fontWeight: '800',
+    fontSize: 12,
+    fontWeight: '600',
     letterSpacing: 0.3,
   },
   microActions: { flexDirection: 'row', gap: 8 },
@@ -616,8 +521,8 @@ const s = StyleSheet.create({
   },
   bestText: {
     color: Palette.text,
-    fontSize: 10,
-    fontWeight: '900',
+    fontSize: 12,
+    fontWeight: '600',
     letterSpacing: 0.7,
   },
   diamondIcon: {
@@ -630,8 +535,8 @@ const s = StyleSheet.create({
   },
   heroKicker: {
     color: C.muted,
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: 12,
+    fontWeight: '600',
     letterSpacing: 1,
     marginTop: 15,
   },
@@ -639,7 +544,7 @@ const s = StyleSheet.create({
     color: C.text,
     fontSize: 27,
     lineHeight: 31,
-    fontWeight: '800',
+    fontWeight: '600',
     marginTop: 3,
   },
   heroDescription: {
@@ -674,7 +579,7 @@ const s = StyleSheet.create({
   imagePill: {
     color: Palette.accentInk,
     backgroundColor: Palette.soft,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     paddingHorizontal: 8,
     paddingVertical: 5,
@@ -697,10 +602,10 @@ const s = StyleSheet.create({
     color: Palette.accentInk,
     fontSize: 32,
     lineHeight: 37,
-    fontWeight: '900',
+    fontWeight: '600',
     letterSpacing: -1,
   },
-  perMonth: { color: C.muted, fontSize: 12, fontWeight: '800' },
+  perMonth: { color: C.muted, fontSize: 12, fontWeight: '600' },
   priceMeta: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   original: {
     color: Palette.muted,
@@ -714,7 +619,7 @@ const s = StyleSheet.create({
     overflow: 'hidden',
     paddingHorizontal: 8,
     paddingVertical: 3,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
   },
   durationHead: {
@@ -724,23 +629,22 @@ const s = StyleSheet.create({
     marginBottom: 7,
     gap: 6,
   },
-  tinyLabel: { color: C.muted, fontSize: 11, fontWeight: '800' },
-  tinyAccent: { color: C.mint, fontSize: 11, fontWeight: '700' },
+  tinyLabel: { color: C.muted, fontSize: 12, fontWeight: '600' },
   durationRow: { flexDirection: 'row', gap: 7 },
   duration: {
     width: 110,
     backgroundColor: C.surface,
-    borderRadius: 9,
+    borderRadius: 14,
     minHeight: 64,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 2,
   },
   durationActive: { backgroundColor: C.lime },
-  durationTitle: { color: C.text, fontSize: 15, fontWeight: '800' },
+  durationTitle: { color: C.text, fontSize: 15, fontWeight: '600' },
   durationSubtitle: {
     color: C.muted,
-    fontSize: 11,
+    fontSize: 12,
     marginTop: 3,
     textAlign: 'center',
   },
@@ -751,8 +655,8 @@ const s = StyleSheet.create({
     right: 2,
     color: Palette.accentInk,
     backgroundColor: Palette.surface,
-    fontSize: 9,
-    fontWeight: '800',
+    fontSize: 12,
+    fontWeight: '600',
     paddingHorizontal: 5,
     paddingVertical: 2,
     borderRadius: 3,
@@ -768,10 +672,10 @@ const s = StyleSheet.create({
   sectionTitle: {
     color: C.text,
     fontSize: 16,
-    fontWeight: '800',
+    fontWeight: '600',
     flexShrink: 1,
   },
-  sectionBadge: { color: Palette.accentInk, fontSize: 11, fontWeight: '800' },
+  sectionBadge: { color: Palette.accentInk, fontSize: 12, fontWeight: '600' },
   sectionCopy: {
     color: C.muted,
     fontSize: 13,
@@ -784,13 +688,13 @@ const s = StyleSheet.create({
     gap: 11,
     padding: 11,
     backgroundColor: C.surface,
-    borderRadius: 10,
+    borderRadius: 14,
     marginBottom: 8,
   },
   privilegeIcon: {
     width: 33,
     height: 33,
-    borderRadius: 8,
+    borderRadius: 14,
     backgroundColor: C.surfaceHigh,
     alignItems: 'center',
     justifyContent: 'center',
@@ -801,60 +705,15 @@ const s = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 5,
   },
-  privilegeTitle: { color: C.text, fontSize: 13, fontWeight: '800', flex: 1 },
+  privilegeTitle: { color: C.text, fontSize: 13, fontWeight: '600', flex: 1 },
   privilegeBadge: {
     color: Palette.accentInk,
-    fontSize: 10,
-    fontWeight: '800',
+    fontSize: 12,
+    fontWeight: '600',
     maxWidth: 88,
     textAlign: 'right',
   },
   privilegeCopy: { color: C.muted, fontSize: 12, lineHeight: 15, marginTop: 4 },
-  classScroll: { gap: 10, paddingBottom: 24 },
-  classCard: {
-    width: 186,
-    backgroundColor: C.surface,
-    borderRadius: 11,
-    overflow: 'hidden',
-    paddingBottom: 10,
-  },
-  classImageWrap: { height: 102 },
-  classImage: { width: '100%', height: '100%' },
-  classTag: {
-    position: 'absolute',
-    left: 7,
-    top: 7,
-    color: Palette.accentInk,
-    backgroundColor: Palette.soft,
-    fontSize: 10,
-    fontWeight: '800',
-    paddingHorizontal: 5,
-    paddingVertical: 3,
-    overflow: 'hidden',
-  },
-  className: {
-    color: C.text,
-    fontSize: 14,
-    fontWeight: '800',
-    marginTop: 8,
-    marginHorizontal: 9,
-  },
-  classDescription: {
-    color: C.muted,
-    fontSize: 11,
-    lineHeight: 14,
-    height: 28,
-    marginTop: 3,
-    marginHorizontal: 9,
-  },
-  classMetrics: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 9,
-    marginHorizontal: 9,
-  },
-  classMetric: { color: C.muted, fontSize: 11 },
-  classKcal: { color: Palette.accentInk, fontSize: 11, fontWeight: '800' },
   policyCard: {
     backgroundColor: C.surfaceLow,
     borderRadius: 12,
@@ -867,10 +726,10 @@ const s = StyleSheet.create({
     gap: 8,
     marginBottom: 11,
   },
-  policyTitle: { color: C.text, fontSize: 14, fontWeight: '800' },
+  policyTitle: { color: C.text, fontSize: 14, fontWeight: '600' },
   policy: { flexDirection: 'row', gap: 10, marginBottom: 11 },
-  policyName: { color: C.text, fontSize: 12, fontWeight: '800' },
-  policyCopy: { color: C.muted, fontSize: 11, lineHeight: 15, marginTop: 3 },
+  policyName: { color: C.text, fontSize: 12, fontWeight: '600' },
+  policyCopy: { color: C.muted, fontSize: 12, lineHeight: 15, marginTop: 3 },
   checkout: {
     backgroundColor: Palette.background,
     borderTopWidth: 1,
@@ -882,12 +741,12 @@ const s = StyleSheet.create({
     gap: 12,
   },
   checkoutInfo: { flex: 1 },
-  checkoutLabel: { color: C.muted, fontSize: 10, fontWeight: '800' },
-  checkoutPrice: { color: Palette.accentInk, fontSize: 20, fontWeight: '900' },
-  checkoutPeriod: { color: C.muted, fontSize: 11, marginTop: 2 },
+  checkoutLabel: { color: C.muted, fontSize: 12, fontWeight: '600' },
+  checkoutPrice: { color: Palette.accentInk, fontSize: 20, fontWeight: '600' },
+  checkoutPeriod: { color: C.muted, fontSize: 12, marginTop: 2 },
   checkoutButton: {
     backgroundColor: C.lime,
-    borderRadius: 10,
+    borderRadius: 14,
     minHeight: 47,
     paddingHorizontal: 12,
     flexDirection: 'row',
@@ -895,7 +754,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     gap: 5,
   },
-  checkoutButtonText: { color: Palette.text, fontSize: 12, fontWeight: '800' },
+  checkoutButtonText: { color: Palette.text, fontSize: 12, fontWeight: '600' },
   toast: {
     position: 'absolute',
     bottom: 92,
@@ -910,60 +769,9 @@ const s = StyleSheet.create({
     zIndex: 5,
   },
   toastText: { color: C.text, fontSize: 13, textAlign: 'center' },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: Palette.scrim,
-    justifyContent: 'flex-end',
-  },
-  modalCard: {
-    backgroundColor: C.surfaceLow,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    padding: 20,
-    paddingBottom: 28,
-    maxHeight: '90%',
-  },
-  modalKicker: {
-    color: Palette.accentInk,
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 1,
-  },
-  modalTitle: {
-    color: C.text,
-    fontSize: 22,
-    fontWeight: '800',
-    marginTop: 5,
-    marginBottom: 13,
-  },
-  summary: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: 9,
-    paddingVertical: 7,
-    borderBottomWidth: 1,
-    borderBottomColor: C.surfaceHigh,
-  },
-  summaryLabel: { color: C.muted, fontSize: 13, flex: 1 },
-  summaryValue: {
-    color: C.text,
-    fontSize: 13,
-    fontWeight: '700',
-    flex: 1,
-    textAlign: 'right',
-  },
-  modalTotal: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 13,
-    alignItems: 'center',
-  },
-  modalTotalLabel: { color: C.muted, fontSize: 12, fontWeight: '800' },
-  modalTotalPrice: { color: Palette.accentInk, fontSize: 21, fontWeight: '900' },
-  modalNote: { color: C.muted, fontSize: 13, lineHeight: 18, marginTop: 14 },
   action: {
     backgroundColor: C.lime,
-    borderRadius: 10,
+    borderRadius: 14,
     minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
@@ -972,10 +780,7 @@ const s = StyleSheet.create({
     marginTop: 19,
   },
   actionMuted: { backgroundColor: C.surfaceHigh },
-  actionText: { color: Palette.text, fontSize: 13, fontWeight: '800' },
-  cancel: { alignItems: 'center', padding: 13 },
-  cancelText: { color: C.muted, fontSize: 13, fontWeight: '700' },
-  modalClassImage: { height: 170, width: '100%', borderRadius: 10 },
+  actionText: { color: Palette.text, fontSize: 13, fontWeight: '600' },
   notFound: { flex: 1, justifyContent: 'center', padding: 24 },
-  title: { color: C.text, fontSize: 23, fontWeight: '800' },
+  title: { color: C.text, fontSize: 23, fontWeight: '600' },
 });

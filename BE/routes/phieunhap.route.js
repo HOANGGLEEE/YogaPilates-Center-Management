@@ -8,6 +8,5 @@ router.post('/with-items', receipt.create);
 router.post('/:PhieuNhapID/status', receipt.transition);
 
 router.get('/', PhieunhapController.getAll);
-router.get('/:PhieuNhapID', PhieunhapController.getById);
 
 module.exports = router;

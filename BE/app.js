@@ -73,19 +73,14 @@ const routes = [
   ['/auth/admin', './routes/admin-auth.route'],
   ['/auth', './routes/auth.route', 'router'],
   ['/auth', './routes/recovery.route'],
-  ['/apdungkhuyenmaidonhang', './routes/apdungkhuyenmaidonhang.route'],
-  ['/apdungkhuyenmaigoitap', './routes/apdungkhuyenmaigoitap.route'],
-  ['/apdungkhuyenmaipt', './routes/apdungkhuyenmaipt.route'],
   ['/checkin', './routes/checkin.route'],
   ['/chitietdonhang', './routes/chitietdonhang.route'],
-  ['/chitietgiohang', './routes/chitietgiohang.route'],
   ['/chitietphieunhap', './routes/chitietphieunhap.route'],
   ['/dangkygoitap', './routes/dangkygoitap.route'],
   ['/danhmuc', './routes/danhmuc.route'],
   ['/donhang', './routes/donhang.route'],
   ['/giohang', './routes/giohang.route'],
   ['/goitap', './routes/goitap.route'],
-  ['/hoadon', './routes/hoadon.route'],
   ['/hoivien', './routes/hoivien.route'],
   ['/kho', './routes/kho.route'],
   ['/khuyenmai', './routes/khuyenmai.route'],
@@ -99,27 +94,33 @@ const routes = [
   ['/taikhoan', './routes/taikhoan.route'],
   ['/thanhtoan', './routes/thanhtoan.route'],
   ['/thongbao', './routes/thongbao.route'],
-  ['/thuept', './routes/thuept.route']
+  ['/thuept', './routes/thuept.route'],
+  ['/ai', './routes/ai-agent.route']
 ];
 
-const adminOnly = new Set(['/apdungkhuyenmaidonhang','/apdungkhuyenmaigoitap','/apdungkhuyenmaipt','/danhmuc','/goitap','/hoadon','/kho','/khuyenmai','/nhanvien','/phieunhap','/reports','/sanpham','/taikhoan']);
+const adminOnly = new Set(['/danhmuc','/goitap','/kho','/khuyenmai','/nhanvien','/phieunhap','/reports','/sanpham','/taikhoan']);
 const customerPaths = [
+  /^(?:GET|PUT) \/pt\/\d+\/reviews$/,
+  /^POST \/ai\/chat$/,
   /^GET \/classes(?:\/mine)?\/?$/,
   /^POST \/classes\/(?:\d+\/book|bookings\/\d+\/cancel)$/,
   /^GET \/checkin\/crowding$/,
   /^GET \/(?:goitap\/active|pt\/active|lichpt\/available|sanpham|danhmuc)(?:\/|$)/,
   /^(?:GET|PUT) \/hoivien\/account\/\d+$/, /^POST \/taikhoan\/\d+\/change-password$/,
-  /^GET \/dangkygoitap\/(?:(?:current|owned|pending)\/account\/\d+|detail\/\d+)$/, /^POST \/dangkygoitap\/(?:register|\d+\/renew)$/,
+  /^GET \/dangkygoitap\/(?:(?:current|owned|pending)\/account\/\d+|detail\/\d+)$/, /^POST \/dangkygoitap\/register$/,
   /^(?:GET|POST) \/checkin\/(?:token|history\/account\/\d+)$/, /^(?:GET|POST) \/thanhtoan\/(?:history\/account\/\d+|package(?:\/\d+)?|registration\/\d+)$/,
-  /^(?:GET|POST) \/thuept\/(?:book|account\/\d+|detail\/\d+|\d+\/cancel)$/, /^(?:GET|POST|PUT) \/thongbao\/(?:account\/\d+(?:\/read-all)?|preferences\/account\/\d+|\d+\/read)$/,
+  /^(?:GET|POST) \/thuept\/(?:book|account\/\d+|\d+\/cancel)$/, /^(?:GET|POST|PUT) \/thongbao\/(?:account\/\d+(?:\/read-all)?|preferences\/account\/\d+|\d+\/read)$/,
   /^(?:GET|POST|PUT) \/giohang\/account\/\d+\/items$/, /^(?:GET|POST) \/donhang\/(?:checkout\/\d+|account\/\d+\/)/
 ];
 async function authorizeApi(req, res, next) {
   if (req.auth.VaiTro === 'ADMIN') return next();
-  if (req.auth.VaiTro === 'STAFF') return adminOnly.has(req.baseUrl) ? res.status(403).json({ message: 'Chỉ Admin được thực hiện thao tác này.' }) : next();
+  // Express khớp đường dẫn mount không phân biệt hoa/thường nhưng req.baseUrl giữ nguyên cách viết của request
+  // (/TaiKhoan vẫn vào router /taikhoan), nên phải so sánh ở dạng chữ thường.
+  if (req.auth.VaiTro === 'STAFF') return adminOnly.has(req.baseUrl.toLowerCase()) ? res.status(403).json({ message: 'Chỉ Admin được thực hiện thao tác này.' }) : next();
   const fullPath = req.baseUrl + req.path;
   if (!customerPaths.some(pattern => pattern.test(`${req.method} ${fullPath}`))) return res.status(403).json({ message: 'Bạn không có quyền thực hiện thao tác này.' });
-  const pathId = fullPath.match(/(?:account|taikhoan)\/(\d+)/i)?.[1] || (req.baseUrl === '/taikhoan' ? req.path.match(/^\/(\d+)/)?.[1] : null);
+  // ID tài khoản trong đường dẫn (…/account/:id, /taikhoan/:id, /donhang/checkout/:id) phải là của chính người gọi.
+  const pathId = fullPath.match(/(?:account|taikhoan|checkout)\/(\d+)/i)?.[1] || (req.baseUrl === '/taikhoan' ? req.path.match(/^\/(\d+)/)?.[1] : null);
   const bodyId = req.body?.TaiKhoanID ?? req.body?.accountId;
   if ((pathId && Number(pathId) !== Number(req.auth.TaiKhoanID)) || (bodyId && Number(bodyId) !== Number(req.auth.TaiKhoanID)))
     return res.status(403).json({ message: 'Không được truy cập dữ liệu của tài khoản khác.' });
@@ -131,7 +132,7 @@ async function authorizeApi(req, res, next) {
     ownershipSql = 'SELECT 1 FROM dangkygoitap d JOIN hoivien h ON h.HoiVienID=d.HoiVienID WHERE d.DangKyID=? AND h.TaiKhoanID=?';
   } else if ((resourceId = Number(fullPath.match(/^\/thanhtoan\/package\/(\d+)$/)?.[1]))) {
     ownershipSql = 'SELECT 1 FROM thanhtoan t JOIN hoivien h ON h.HoiVienID=t.HoiVienID WHERE t.ThanhToanID=? AND h.TaiKhoanID=?';
-  } else if ((resourceId = Number(fullPath.match(/^\/thuept\/(?:detail\/)?(\d+)(?:\/cancel)?$/)?.[1]))) {
+  } else if ((resourceId = Number(fullPath.match(/^\/thuept\/(\d+)\/cancel$/)?.[1]))) {
     ownershipSql = 'SELECT 1 FROM thuept t JOIN hoivien h ON h.HoiVienID=t.HoiVienID WHERE t.ThuePTID=? AND h.TaiKhoanID=?';
   } else if ((resourceId = Number(fullPath.match(/^\/thongbao\/(\d+)\/read$/)?.[1]))) {
     ownershipSql = 'SELECT 1 FROM thongbao WHERE ThongBaoID=? AND TaiKhoanID=?';
@@ -143,7 +144,7 @@ async function authorizeApi(req, res, next) {
   next();
 }
 function protectApi(req, res, next) {
-  if ((req.baseUrl === '/taikhoan' && req.path === '/register') || (req.baseUrl === '/checkin' && req.path === '/scan')) return next();
+  if (req.baseUrl === '/taikhoan' && req.path === '/register') return next();
   requireAuth(req, res, error => error ? next(error) : Promise.resolve(authorizeApi(req, res, next)).catch(next));
 }
 routes.forEach(([basePath, modulePath, property]) => {

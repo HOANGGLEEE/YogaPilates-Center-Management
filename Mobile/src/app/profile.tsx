@@ -1,4 +1,4 @@
-import { Palette } from '@/constants/theme';
+import { Palette, trainerPlaceholder } from '@/constants/theme';
 import { FontAwesome } from '@expo/vector-icons';
 import BackendImage from '@/components/backend-image';
 import { router, useFocusEffect } from 'expo-router';
@@ -38,7 +38,6 @@ const menuItems = [
   ['bell-o', 'Thông báo'],
   ['credit-card', 'Lịch sử giao dịch'],
   ['history', 'Đổi mật khẩu tài khoản'],
-  ['info-circle', 'Chính sách bảo lưu thẻ tập'],
   ['bell-o', 'Cài đặt thông báo & Nhắc lịch tập'],
 ];
 
@@ -104,7 +103,7 @@ export default function ProfileScreen() {
         error instanceof Error ? error.message : 'Không tải được hồ sơ'
       );
     }
-  }, [user?.accountId]);
+  }, [user]);
   useFocusEffect(
     useCallback(() => {
       void loadProfile();
@@ -231,13 +230,10 @@ export default function ProfileScreen() {
               <View style={styles.memberAvatar}>
                 <BackendImage
                   value={profile ? profile.AnhDaiDien : user?.avatar}
-                  fallback={require('../../assets/images/icon.png')}
+                  fallback={trainerPlaceholder}
                   style={styles.memberImage}
                   contentFit="cover"
                 />
-                <View style={styles.camera}>
-                  <FontAwesome name="camera" size={11} color={Palette.text} />
-                </View>
               </View>
               <Text style={styles.memberName}>
                 {user?.name ?? 'Hội viên Yoga & Pilates'}
@@ -252,10 +248,6 @@ export default function ProfileScreen() {
                 <View>
                   <Text style={styles.statNumber}>{checkInCount}</Text>
                   <Text style={styles.statLabel}>BUỔI TẬP</Text>
-                </View>
-                <View>
-                  <Text style={styles.statNumber}>0</Text>
-                  <Text style={styles.statLabel}>BUỔI 1-1</Text>
                 </View>
                 <View>
                   <Text style={styles.statNumber}>
@@ -370,6 +362,7 @@ export default function ProfileScreen() {
               <Text style={styles.ptBookingButtonText}>LỊCH HƯỚNG DẪN 1-1</Text>
               <FontAwesome name="arrow-right" size={11} color={Palette.text} />
             </Pressable>
+            <Pressable accessibilityRole="button" style={styles.ptBookingButton} onPress={() => router.push('/classes')}><FontAwesome name="calendar-o" size={16} color={Palette.sageInk}/><Text style={styles.ptBookingButtonText}>Lớp học & lịch của tôi</Text></Pressable>
             <View style={styles.actionDivider} />
             <Pressable
               style={styles.ordersButton}
@@ -500,7 +493,7 @@ export default function ProfileScreen() {
             <Text style={styles.logoutText}>Đăng xuất tài khoản</Text>
           </Pressable>
           <Text style={styles.version}>
-            YOGA & PILATES APP V2.4.0 • MOVE WITH BALANCE
+            YOGA & PILATES · CÂN BẰNG TRONG CHUYỂN ĐỘNG
           </Text>
         </ScrollView>
       </SafeAreaView>
@@ -519,49 +512,38 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   personalDivider: { marginTop: 0, paddingTop: 0, marginBottom: 2 },
-  kicker: { color: Palette.accentInk, fontSize: 11, fontWeight: '900' },
-  formCard: { backgroundColor: Palette.surface, borderRadius: 10, padding: 11 },
+  kicker: { color: Palette.accentInk, fontSize: 12, fontWeight: '600' },
+  formCard: { backgroundColor: Palette.surface, borderRadius: 14, padding: 11 },
   field: { flex: 1, marginBottom: 10 },
   fieldLabel: {
     color: Palette.muted,
-    fontSize: 8,
-    fontWeight: '900',
+    fontSize: 12,
+    fontWeight: '600',
     marginBottom: 5,
   },
   fieldInput: {
     color: Palette.text,
     backgroundColor: Palette.background,
-    borderRadius: 6,
-    minHeight: 34,
+    borderRadius: 14,
+    minHeight: 46,
     paddingHorizontal: 9,
-    fontSize: 11,
+    fontSize: 12,
   },
-  tripleRow: { flexDirection: 'row', gap: 7 },
-  selectBox: {
-    minHeight: 36,
-    backgroundColor: Palette.background,
-    borderRadius: 6,
-    paddingHorizontal: 9,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  selectText: { color: Palette.text, fontSize: 10 },
-  chevron: { color: Palette.accentInk, fontSize: 19 },
+  tripleRow: { flexDirection: 'column', gap: 7 },
   primaryButton: {
-    minHeight: 34,
+    minHeight: 46,
     backgroundColor: Palette.accent,
-    borderRadius: 7,
+    borderRadius: 14,
     marginTop: 9,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
     gap: 7,
   },
-  primaryText: { color: Palette.text, fontSize: 10, fontWeight: '900' },
+  primaryText: { color: Palette.text, fontSize: 12, fontWeight: '600' },
   menuCard: {
     backgroundColor: Palette.surface,
-    borderRadius: 10,
+    borderRadius: 14,
     marginTop: 10,
     paddingHorizontal: 11,
   },
@@ -573,11 +555,11 @@ const styles = StyleSheet.create({
     borderBottomColor: Palette.border,
     gap: 10,
   },
-  menuText: { color: Palette.text, fontSize: 10, flex: 1 },
+  menuText: { color: Palette.text, fontSize: 12, flex: 1 },
   menuArrow: { color: Palette.accentInk, fontSize: 21 },
   logout: {
-    minHeight: 34,
-    borderRadius: 7,
+    minHeight: 46,
+    borderRadius: 14,
     backgroundColor: Palette.surface,
     marginTop: 10,
     alignItems: 'center',
@@ -585,18 +567,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 7,
   },
-  logoutText: { color: Palette.muted, fontSize: 10, fontWeight: '800' },
+  logoutText: { color: Palette.muted, fontSize: 12, fontWeight: '600' },
   version: {
     color: Palette.muted,
     textAlign: 'center',
-    fontSize: 8,
-    fontWeight: '800',
+    fontSize: 12,
+    fontWeight: '600',
     marginTop: 12,
   },
   memberHero: {
     alignItems: 'center',
     backgroundColor: Palette.background,
-    borderRadius: 10,
+    borderRadius: 14,
     padding: 13,
   },
   memberAvatar: {
@@ -609,37 +591,25 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   memberImage: { width: '100%', height: '100%', borderRadius: 36 },
-  camera: {
-    position: 'absolute',
-    right: -2,
-    bottom: 0,
-    width: 21,
-    height: 21,
-    borderRadius: 11,
-    backgroundColor: Palette.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   memberName: {
     color: Palette.accentInk,
     fontSize: 18,
-    fontWeight: '900',
+    fontWeight: '600',
     marginTop: 7,
   },
-  verified: { color: Palette.accentInk, fontSize: 11 },
   memberTier: {
     color: Palette.accentInk,
-    fontSize: 8,
-    fontWeight: '900',
+    fontSize: 12,
+    fontWeight: '600',
     marginTop: 3,
   },
-  contact: { color: Palette.muted, fontSize: 9, marginTop: 8 },
+  contact: { color: Palette.muted, fontSize: 12, marginTop: 8 },
   memberStats: {
     flexDirection: 'row',
     alignSelf: 'stretch',
     justifyContent: 'space-around',
     backgroundColor: Palette.surface,
-    borderRadius: 8,
+    borderRadius: 14,
     marginTop: 12,
     paddingVertical: 9,
     alignItems: 'center',
@@ -647,12 +617,12 @@ const styles = StyleSheet.create({
   statNumber: {
     color: Palette.accentInk,
     fontSize: 17,
-    fontWeight: '900',
+    fontWeight: '600',
     textAlign: 'center',
   },
   statLabel: {
     color: Palette.muted,
-    fontSize: 8,
+    fontSize: 12,
     textAlign: 'center',
     marginTop: 2,
   },
@@ -663,11 +633,11 @@ const styles = StyleSheet.create({
     marginTop: 16,
     marginBottom: 8,
   },
-  sectionTitle: { color: Palette.text, fontSize: 10, fontWeight: '900' },
-  sectionAction: { color: Palette.accentInk, fontSize: 8, fontWeight: '900' },
+  sectionTitle: { color: Palette.text, fontSize: 12, fontWeight: '600' },
+  sectionAction: { color: Palette.accentInk, fontSize: 12, fontWeight: '600' },
   ptBookingButton: {
-    minHeight: 34,
-    borderRadius: 7,
+    minHeight: 46,
+    borderRadius: 14,
     backgroundColor: Palette.accent,
     marginTop: 16,
     paddingHorizontal: 12,
@@ -676,11 +646,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 7,
   },
-  ptBookingButtonText: { color: Palette.text, fontSize: 9, fontWeight: '900' },
+  ptBookingButtonText: { color: Palette.text, fontSize: 12, fontWeight: '600' },
   actionDivider: { height: 1, backgroundColor: Palette.surface, marginTop: 7 },
   ordersButton: {
-    minHeight: 34,
-    borderRadius: 7,
+    minHeight: 46,
+    borderRadius: 14,
     backgroundColor: Palette.accent,
     marginTop: 7,
     paddingHorizontal: 12,
@@ -689,39 +659,22 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 7,
   },
-  ordersButtonText: { color: Palette.text, fontSize: 9, fontWeight: '900' },
-  passCard: { backgroundColor: Palette.surface, borderRadius: 9, padding: 12 },
-  passKicker: { color: Palette.accentInk, fontSize: 8, fontWeight: '900' },
-  passName: { color: Palette.accentInk, fontSize: 15, fontWeight: '900', marginTop: 3 },
+  ordersButtonText: { color: Palette.text, fontSize: 12, fontWeight: '600' },
+  passCard: { backgroundColor: Palette.surface, borderRadius: 14, padding: 12 },
+  passKicker: { color: Palette.accentInk, fontSize: 12, fontWeight: '600' },
+  passName: { color: Palette.accentInk, fontSize: 15, fontWeight: '600', marginTop: 3 },
   passInfo: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginTop: 14,
   },
-  passLabel: { color: Palette.muted, fontSize: 9, lineHeight: 13 },
+  passLabel: { color: Palette.muted, fontSize: 12, lineHeight: 13 },
   passGreen: { color: Palette.accentInk },
-  passMutedText: { color: Palette.muted, fontSize: 8 },
-  progressLabel: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 15,
-  },
-  progressTrack: {
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: Palette.background,
-    marginTop: 5,
-  },
-  progress: {
-    width: '68%',
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: Palette.accent,
-  },
+  passMutedText: { color: Palette.muted, fontSize: 12 },
   passBenefits: {
     color: Palette.muted,
-    fontSize: 8,
-    fontWeight: '900',
+    fontSize: 12,
+    fontWeight: '600',
     marginTop: 13,
   },
   benefitPills: {
@@ -732,7 +685,7 @@ const styles = StyleSheet.create({
   },
   benefitPill: {
     color: Palette.text,
-    fontSize: 8,
+    fontSize: 12,
     backgroundColor: Palette.soft,
     padding: 4,
     borderRadius: 4,
@@ -741,51 +694,24 @@ const styles = StyleSheet.create({
   darkButton: {
     flex: 1,
     backgroundColor: Palette.background,
-    borderRadius: 7,
-    minHeight: 31,
+    borderRadius: 14,
+    minHeight: 46,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  darkButtonText: { color: Palette.text, fontSize: 9, fontWeight: '800' },
+  darkButtonText: { color: Palette.text, fontSize: 12, fontWeight: '600' },
   primaryButtonSmall: {
     flex: 1,
     backgroundColor: Palette.accent,
-    borderRadius: 7,
-    minHeight: 31,
+    borderRadius: 14,
+    minHeight: 46,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  primaryButtonSmallText: { color: Palette.text, fontSize: 9, fontWeight: '900' },
-  transactions: { gap: 7 },
-  transaction: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Palette.surface,
-    borderRadius: 8,
-    padding: 9,
-  },
-  transactionIcon: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: Palette.surface,
-    color: Palette.accentInk,
-    textAlign: 'center',
-    paddingTop: 6,
-    marginRight: 8,
-  },
-  transactionCopy: { flex: 1 },
-  transactionTitle: { color: Palette.text, fontSize: 9, fontWeight: '900' },
-  success: {
-    color: Palette.text,
-    backgroundColor: Palette.accent,
-    fontSize: 7,
-    paddingHorizontal: 3,
-  },
-  transactionName: { color: Palette.muted, fontSize: 9, marginTop: 3 },
+  primaryButtonSmallText: { color: Palette.text, fontSize: 12, fontWeight: '600' },
   viewAllOrdersButton: {
-    minHeight: 32,
-    borderRadius: 7,
+    minHeight: 46,
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: Palette.border,
     backgroundColor: Palette.surface,
@@ -795,9 +721,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 7,
   },
-  viewAllOrdersText: { color: Palette.accentInk, fontSize: 9, fontWeight: '900' },
-  transactionDate: { color: Palette.muted, fontSize: 8, marginTop: 3 },
-  transactionAmount: { alignItems: 'flex-end' },
-  transactionAmountText: { color: Palette.accentInk, fontSize: 9, fontWeight: '900' },
-  transactionDetail: { color: Palette.muted, fontSize: 8, marginTop: 4 },
+  viewAllOrdersText: { color: Palette.accentInk, fontSize: 12, fontWeight: '600' },
 });

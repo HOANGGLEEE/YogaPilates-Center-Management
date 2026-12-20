@@ -77,8 +77,8 @@ export default function CheckInQrPage() {
   }
   const copy = async () => {
     if (issued) {
-      await navigator.clipboard.writeText(issued.token)
-      notify('Đã sao chép token')
+      await navigator.clipboard.writeText(issued.shortCode)
+      notify('Đã sao chép mã ngắn')
     }
   }
   const cleanup = async () => {
@@ -97,19 +97,12 @@ export default function CheckInQrPage() {
   }
   return (
     <div className="admin-page checkin-page qr-page">
-      <div className="security-strip">
-        <b>♢ SIGNED QR:</b>
-        <span>Backend HMAC SHA-256</span>
-        <strong>Single-use</strong>
-        <small>Không expose secret</small>
-      </div>
       <header className="page-heading">
         <div>
           <p>
-            VẬN HÀNH CHÍNH　›　CỔNG CHECK-IN　›　<b>QUẢN LÝ MÃ QR</b>
+            CHECK-IN　›　<b>QUẢN LÝ MÃ QR</b>
           </p>
           <h1>QUẢN LÝ QR CHECK-IN</h1>
-          <span className="online-badge">● MYSQL · SIGNED TOKEN</span>
         </div>
         <div className="heading-actions">
           <button disabled={loading || busy || cleaning || !!error || !rows.some(row => row.TrangThai === 'EXPIRED')}
@@ -147,7 +140,7 @@ export default function CheckInQrPage() {
       <div className="qr-layout">
         <section className="qr-directory">
           <header>
-            <h2>☷ DANH SÁCH QR THẬT</h2>
+            <h2>☷ DANH SÁCH MÃ QR</h2>
           </header>
           {loading && <div className="empty-state">Đang tải...</div>}
           {error && <div className="empty-state">{error}</div>}
@@ -249,18 +242,15 @@ export default function CheckInQrPage() {
           </button>
           {issued && (
             <div className="qr-preview">
-              <span>
-                ▦<i>QA</i>
-              </span>
+              <strong className="qr-short-code" aria-label="Mã ngắn check-in">{issued.shortCode}</strong>
               <b>
                 QR #{issued.MaQRID} · HV-{issued.HoiVienID}
               </b>
               <small>
-                Hết hạn: {new Date(issued.expiresAt).toLocaleString('vi-VN')}
+                Đọc mã ngắn này cho lễ tân nhập ở mục Quét/Nhập mã. Hết hạn: {new Date(issued.expiresAt).toLocaleString('vi-VN')}
               </small>
-              <textarea readOnly value={issued.token} />
               <div>
-                <button onClick={copy}>Sao chép token</button>
+                <button onClick={copy}>Sao chép mã ngắn</button>
                 <button
                   className="danger"
                   onClick={() => void revoke(issued.MaQRID)}
@@ -272,7 +262,7 @@ export default function CheckInQrPage() {
           )}
         </section>
       </div>
-      {toast && <div className="toast">✓ {toast}</div>}
+      {toast && <div className="toast">{toast}</div>}
     </div>
   )
 }

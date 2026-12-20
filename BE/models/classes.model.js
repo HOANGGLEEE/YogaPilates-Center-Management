@@ -50,8 +50,14 @@ async function checkMemberOverlap(c, memberId, start, end, exclude = 0) {
 }
 const Classes = {
     lockPT, checkMemberOverlap,
-    async list(admin) {
-        const [rows] = await db.promise().query(`${select} ${admin ? '' : "WHERE b.TrangThai='PUBLISHED' AND b.BatDau>NOW() AND l.TrangThai='ACTIVE' AND p.TrangThai='ACTIVE' AND t.TrangThai='ACTIVE'"} ORDER BY b.BatDau ${admin ? 'DESC' : 'ASC'} LIMIT 500`);
+    async list(admin, { upcoming = false } = {}) {
+        // Quản trị mặc định xem toàn bộ lịch (muộn nhất trước, tối đa 500 buổi); `upcoming` lấy
+        // các buổi đã công bố sắp diễn ra, gần nhất trước, để không bị 500 buổi xa nhất che mất.
+        const nearest = admin && upcoming;
+        const where = !admin
+            ? "WHERE b.TrangThai='PUBLISHED' AND b.BatDau>NOW() AND l.TrangThai='ACTIVE' AND p.TrangThai='ACTIVE' AND t.TrangThai='ACTIVE'"
+            : nearest ? "WHERE b.TrangThai='PUBLISHED' AND b.BatDau>NOW()" : '';
+        const [rows] = await db.promise().query(`${select} ${where} ORDER BY b.BatDau ${admin && !nearest ? 'DESC' : 'ASC'} LIMIT ${nearest ? 20 : 500}`);
         return rows;
     },
     async resources() {

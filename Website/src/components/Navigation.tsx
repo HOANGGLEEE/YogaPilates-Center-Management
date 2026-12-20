@@ -11,14 +11,14 @@ type NavigationProps = {
 
 const navigation: { group: string; items: NavigationItem[] }[] = [
   {
-    group: 'Vận hành chính',
+    group: 'Không gian studio',
     items: [
-      { label: 'Dashboard', icon: '▦' },
-      { label: 'Hội viên', icon: '♙' },
-      { label: 'Gói tập', icon: '◇' },
-      { label: 'Check-In', icon: '✓' },
-      { label: 'Hướng dẫn viên', icon: '♟' },
+      { label: 'Dashboard', icon: '◌' },
       { label: 'Lớp học', icon: '▦' },
+      { label: 'Hướng dẫn viên', icon: '❧' },
+      { label: 'Gói tập', icon: '◇' },
+      { label: 'Hội viên', icon: '♙' },
+      { label: 'Check-In', icon: '✓' },
     ],
   },
   {
@@ -28,7 +28,7 @@ const navigation: { group: string; items: NavigationItem[] }[] = [
       { label: 'Danh mục', icon: '☷' },
       { label: 'Đơn hàng', icon: '▤' },
       { label: 'Kho hàng', icon: '□' },
-      { label: 'Hóa đơn', icon: '▧' },
+      { label: 'Thanh toán', icon: '▧' },
       { label: 'Khuyến mãi', icon: '%' },
     ],
   },
@@ -62,11 +62,13 @@ export default function Navigation({
             {items.map(({ label, icon }) => (
               <button
                 key={label}
+                title={label === 'Dashboard' ? 'Tổng quan' : label}
+                aria-current={activeItem === label ? 'page' : undefined}
                 className={`nav-item ${activeItem === label ? 'active' : ''}`}
                 onClick={() => onNavigate(label)}
               >
                 <span className="nav-icon">{icon}</span>
-                {label}
+                {label === 'Dashboard' ? 'Tổng quan' : label}
               </button>
             ))}
           </section>
@@ -76,10 +78,6 @@ export default function Navigation({
         <span className="nav-icon">↪</span>
         Đăng xuất
       </button>
-      <div className="sidebar-bottom">
-        <span className="online-dot" />
-        Hệ thống hoạt động tốt
-      </div>
     </aside>
   )
 }

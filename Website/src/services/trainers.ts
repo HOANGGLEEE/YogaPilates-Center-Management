@@ -9,6 +9,8 @@ export type Trainer = {
   GioiTinh: string | null
   SoDienThoai: string | null
   Email: string | null
+  CCCD: string | null
+  ChungChiNganhNghe: string | null
   ChuyenMon: string | null
   KinhNghiem: string | null
   GiaThue: number | string
@@ -51,6 +53,9 @@ export async function loadTrainerData(
   if (![trainers, shifts, bookings, members].every(Array.isArray))
     throw new Error('Dữ liệu máy chủ không hợp lệ.')
   return { trainers, shifts, bookings, members }
+}
+export function loadTrainerProfile(id: number, signal?: AbortSignal) {
+  return catalogRequest<Trainer>(`pt/${id}`, { signal })
 }
 export const ptStatus = (value: string) =>
   ({
@@ -117,6 +122,15 @@ export function trainerPayload(form: FormData) {
     throw new Error('Giới tính không hợp lệ.')
   if (text('ChuyenMon').length > 255)
     throw new Error('Chuyên môn tối đa 255 ký tự.')
+  if (text('CCCD') && !/^\d{12}$/.test(text('CCCD')))
+    throw new Error('CCCD phải gồm đúng 12 chữ số.')
+  if (
+    text('ChungChiNganhNghe') &&
+    (text('ChungChiNganhNghe').length > 1000 ||
+      !(/^https?:\/\//i.test(text('ChungChiNganhNghe')) ||
+        /^\/uploads\/pt\/certificates\/[\w-]+\.pdf(?:#page=\d+)?$/i.test(text('ChungChiNganhNghe'))))
+  )
+    throw new Error('Chứng chỉ cần là URL HTTP/HTTPS hoặc tệp PDF trong /uploads/pt/certificates/.')
   if (
     text('NgaySinh') &&
     (!validDate(text('NgaySinh')) ||
@@ -130,6 +144,8 @@ export function trainerPayload(form: FormData) {
     GioiTinh: text('GioiTinh') || null,
     SoDienThoai: text('SoDienThoai') || null,
     Email: text('Email') || null,
+    CCCD: text('CCCD') || null,
+    ChungChiNganhNghe: text('ChungChiNganhNghe') || null,
     ChuyenMon: text('ChuyenMon') || null,
     KinhNghiem: text('KinhNghiem') || null,
     AnhDaiDien: text('AnhDaiDien') || null,

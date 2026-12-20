@@ -47,17 +47,7 @@ const packagePaymentDetailSql = `
   INNER JOIN GoiTapThoiHan th ON th.GoiTapThoiHanID = dk.GoiTapThoiHanID
 `;
 
-const Thanhtoan = (thanhtoan) => {
-  this.ThanhToanID = thanhtoan.ThanhToanID;
-  this.DangKyID = thanhtoan.DangKyID;
-  this.HoiVienID = thanhtoan.HoiVienID;
-  this.NhanVienID = thanhtoan.NhanVienID;
-  this.SoTien = thanhtoan.SoTien;
-  this.PhuongThucThanhToan = thanhtoan.PhuongThucThanhToan;
-  this.NgayThanhToan = thanhtoan.NgayThanhToan;
-  this.NoiDung = thanhtoan.NoiDung;
-  this.TrangThai = thanhtoan.TrangThai;
-};
+const Thanhtoan = {};
 
 Thanhtoan.createPackagePayment = (input, callback) => {
   db.getConnection(async (connectionError, connection) => {
@@ -333,16 +323,6 @@ Thanhtoan.cancelPackagePayment = (ThanhToanID, callback) => {
   });
 };
 
-Thanhtoan.getById = (ThanhToanID, callback) => {
-  const sqlString = "SELECT * FROM `thanhtoan` WHERE `ThanhToanID` = ?";
-  db.query(sqlString, [ThanhToanID], (err, result) => {
-    if (err) {
-      return callback(err);
-    }
-    callback(null, result);
-  });
-};
-
 Thanhtoan.getAll = (callback) => {
   const sqlString = `
     SELECT tt.ThanhToanID, tt.HoiVienID, hv.HoTen AS HoiVien,
@@ -357,46 +337,12 @@ Thanhtoan.getAll = (callback) => {
     LEFT JOIN hoadon hd ON hd.ThanhToanID = tt.ThanhToanID
     LEFT JOIN shopcheckout sc ON sc.ThanhToanID = tt.ThanhToanID
     ORDER BY tt.NgayThanhToan DESC, tt.ThanhToanID DESC`;
-  db.query(`INSERT IGNORE INTO hoadon (ThanhToanID, NhanVienID, TongTien, TrangThai)
-    SELECT tt.ThanhToanID,tt.NhanVienID,tt.SoTien,'ACTIVE' FROM thanhtoan tt
-    LEFT JOIN hoadon hd ON hd.ThanhToanID=tt.ThanhToanID
-    WHERE tt.TrangThai='SUCCESS' AND tt.DangKyID IS NOT NULL AND hd.HoaDonID IS NULL`, error => {
-    if (error) return callback(error);
-    db.query(sqlString, (err, result) => {
-      if (err) {
-        return callback(err);
-      }
-      callback(null, result);
-    });
-  });
-  };
-
-Thanhtoan.insert = (thanhtoan, callback) => {
-  const sqlString = "INSERT INTO `thanhtoan` SET ?";
-  db.query(sqlString, thanhtoan, (err, res) => {
+  // Chỉ đọc: hóa đơn được tạo khi xác nhận thanh toán; dữ liệu cũ thiếu hóa đơn chạy một lần BE/sql/backfill-hoadon.sql.
+  db.query(sqlString, (err, result) => {
     if (err) {
       return callback(err);
     }
-    callback(null, { ThanhToanID: res.insertId, ...thanhtoan });
-  });
-};
-
-Thanhtoan.update = (thanhtoan, ThanhToanID, callback) => {
-  const sqlString = "UPDATE `thanhtoan` SET ? WHERE `ThanhToanID` = ?";
-  db.query(sqlString, [thanhtoan, ThanhToanID], (err, res) => {
-    if (err) {
-      return callback(err);
-    }
-    callback(null, { message: "Cập nhật thanhtoan thành công" });
-  });
-};
-
-Thanhtoan.delete = (ThanhToanID, callback) => {
-  db.query("DELETE FROM `thanhtoan` WHERE `ThanhToanID` = ?", [ThanhToanID], (err, res) => {
-    if (err) {
-      return callback(err);
-    }
-    callback(null, { message: "Xóa thanhtoan thành công" });
+    callback(null, result);
   });
 };
 

@@ -12,12 +12,12 @@ import {
   type ReceiptDraftLine,
 } from './warehouse'
 
-export type WarehouseMode = 'inbound' | 'inventory' | 'history'
+// Studio chỉ còn một "Kho chính": lịch sử phiếu nằm ngay trong tab Nhập kho (lọc theo trạng thái).
+export type WarehouseMode = 'inbound' | 'inventory'
 type DraftLine = ReceiptDraftLine & { key: number }
 export function useWarehousePage(mode: WarehouseMode) {
   const { data, loading, error, reload } = useMemberData(loadWarehouse)
   const [search, setSearch] = useState(''),
-    [warehouse, setWarehouse] = useState(''),
     [status, setStatus] = useState('')
   const [from, setFrom] = useState(''),
     [to, setTo] = useState(''),
@@ -37,9 +37,7 @@ export function useWarehousePage(mode: WarehouseMode) {
   const receipts = data?.receipts || [],
     products = data?.products || [],
     warehouses = data?.warehouses || []
-  const warehouseName = (id: number) =>
-    warehouses.find((w) => Number(w.KhoID) === Number(id))?.TenKho ||
-    `Kho #${id}`
+  const mainWarehouse = warehouses.find((w) => w.TrangThai === 'ACTIVE')
   const productName = (id: number) =>
     products.find((p) => Number(p.SanPhamID) === Number(id))?.TenSanPham ||
     `Sản phẩm #${id}`
@@ -51,22 +49,19 @@ export function useWarehousePage(mode: WarehouseMode) {
     .filter(
       (r) =>
         !invalidRange &&
-        (!warehouse || Number(r.KhoID) === Number(warehouse)) &&
         (!status || r.TrangThai === status) &&
         (!from || dateKey(r.NgayNhap) >= from) &&
         (!to || dateKey(r.NgayNhap) <= to) &&
         searchText(
-          `${r.PhieuNhapID} ${warehouseName(r.KhoID)} ${employeeName(r.NhanVienID)} ${r.GhiChu || ''}`
+          `${r.PhieuNhapID} ${employeeName(r.NhanVienID)} ${r.GhiChu || ''}`
         ).includes(searchText(search))
     )
     .sort((a, b) => b.PhieuNhapID - a.PhieuNhapID)
   const stock = data
-    ? summarizeInbound(data).filter(
-        (r) =>
-          (!warehouse || Number(r.KhoID) === Number(warehouse)) &&
-          searchText(
-            `${productName(r.SanPhamID)} ${r.SanPhamID} ${warehouseName(r.KhoID)}`
-          ).includes(searchText(search))
+    ? summarizeInbound(data).filter((r) =>
+        searchText(`${productName(r.SanPhamID)} ${r.SanPhamID}`).includes(
+          searchText(search)
+        )
       )
     : []
   const total = mode === 'inventory' ? stock.length : shown.length
@@ -129,19 +124,18 @@ export function useWarehousePage(mode: WarehouseMode) {
       `${mode}.csv`,
       mode === 'inventory'
         ? [
-            ['Kho', 'Sản phẩm', 'Lượng đã nhập', 'Giá trị nhập'],
+            ['Sản phẩm', 'Lượng đã nhập', 'Giá trị nhập', 'Tồn thực tế'],
             ...stock.map((r) => [
-              warehouseName(r.KhoID),
               productName(r.SanPhamID),
               r.quantity,
               r.value,
+              r.available ?? '',
             ]),
           ]
         : [
             [
               'Phiếu',
               'Ngày lập',
-              'Kho',
               'Nhân viên',
               'Tổng tiền',
               'Trạng thái',
@@ -150,7 +144,6 @@ export function useWarehousePage(mode: WarehouseMode) {
             ...shown.map((r) => [
               r.PhieuNhapID,
               formatDate(r.NgayNhap, true),
-              warehouseName(r.KhoID),
               employeeName(r.NhanVienID),
               r.TongTien,
               receiptLabel(r.TrangThai),
@@ -161,10 +154,6 @@ export function useWarehousePage(mode: WarehouseMode) {
   }
   const changeSearch = (value: string) => {
     setSearch(value)
-    setPage(1)
-  }
-  const changeWarehouse = (value: string) => {
-    setWarehouse(value)
     setPage(1)
   }
   const changeStatus = (value: string) => {
@@ -181,24 +170,18 @@ export function useWarehousePage(mode: WarehouseMode) {
   }
   const resetFilters = () => {
     setSearch('')
-    setWarehouse('')
     setStatus('')
     setFrom('')
     setTo('')
     setPage(1)
   }
   const stats = [
-    [
-      'Kho đang hoạt động',
-      warehouses.filter((w) => w.TrangThai === 'ACTIVE').length,
-    ],
     ['Chờ nhập kho', receipts.filter((r) => r.TrangThai === 'PENDING').length],
     ['Đã nhập kho', receipts.filter((r) => r.TrangThai === 'COMPLETED').length],
     ['Đã hủy', receipts.filter((r) => r.TrangThai === 'CANCELLED').length],
   ]
   const visibleStock = slice(stock)
   const visibleReceipts = slice(shown)
-  const activeWarehouses = warehouses.filter((w) => w.TrangThai === 'ACTIVE')
   const activeEmployees =
     data?.employees.filter((e) => e.TrangThai === 'ACTIVE') || []
   const draftTotal = draft.reduce(
@@ -222,7 +205,6 @@ export function useWarehousePage(mode: WarehouseMode) {
     mode === 'inbound' && current?.TrangThai === 'PENDING'
   return {
     changeSearch,
-    changeWarehouse,
     changeStatus,
     changeFrom,
     changeTo,
@@ -230,7 +212,7 @@ export function useWarehousePage(mode: WarehouseMode) {
     stats,
     visibleStock,
     visibleReceipts,
-    activeWarehouses,
+    mainWarehouse,
     activeEmployees,
     draftTotal,
     productUnit,
@@ -243,7 +225,6 @@ export function useWarehousePage(mode: WarehouseMode) {
     error,
     reload,
     search,
-    warehouse,
     status,
     from,
     to,
@@ -256,8 +237,6 @@ export function useWarehousePage(mode: WarehouseMode) {
     saveError,
     notice,
     products,
-    warehouses,
-    warehouseName,
     productName,
     employeeName,
     invalidRange,

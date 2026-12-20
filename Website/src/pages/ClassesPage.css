@@ -25,14 +25,15 @@
 .classes-error{color:var(--warm-error);background:var(--warm-error-surface);padding:14px;border-radius:12px}
 .classes-notice{color:var(--warm-accent-ink);background:var(--warm-bg);padding:14px;border-radius:12px}
 .classes-empty{padding:24px;color:var(--warm-muted)}
-.classes-form{padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:18px;max-height:75vh;overflow:auto}
-.classes-form label,.classes-roster label{display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--warm-muted)}
+.classes-form{padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;max-height:75vh;overflow:auto}
+.classes-form label,.classes-roster label{display:flex;flex-direction:column;min-width:0;gap:8px;font-size:13px;color:var(--warm-muted)}
 .classes-form input,.classes-form select,.classes-form textarea{width:100%;box-sizing:border-box}
 .classes-form textarea{min-height:85px}
 .classes-wide{grid-column:1/-1}
 .classes-roster{padding:20px;max-height:70vh;overflow:auto}
 .classes-roster form{display:flex;gap:10px;align-items:end;margin:22px 0}
 .classes-roster label{flex:1}
+.classes-roster input{min-width:0;width:100%;box-sizing:border-box}
 .classes-attendee{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;border-top:1px solid var(--warm-border)}
 .classes-attendee span{font-size:12px;color:var(--warm-muted)}
 .classes-page button:focus-visible,.classes-form input:focus-visible,.classes-form select:focus-visible,.classes-roster input:focus-visible{outline:3px solid var(--warm-border);outline-offset:2px}
@@ -42,3 +43,34 @@
 .classes-form{grid-template-columns:1fr}
 .classes-roster form{flex-direction:column;align-items:stretch}
 .classes-attendee{flex-wrap:wrap}}
+
+.classes-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 26px 0; }
+.classes-summary article { display: grid; gap: 14px; background: var(--warm-surface); border: 1px solid var(--warm-border); padding: 22px; border-radius: 20px; }
+.classes-summary span { color: var(--warm-muted); font-size: 13px; }
+.classes-summary strong { color: var(--warm-sage-ink); font-weight: 500; font-size: 30px; }
+.classes-heading h1 { font-weight: 500; line-height: 1.35; letter-spacing: -.02em; }
+.classes-toolbar h2, .classes-grid h3 { font-weight: 500; }
+.classes-tabs { background: var(--warm-soft); padding: 5px; border-radius: 16px; width: fit-content; }
+.classes-tabs button { border: 0; background: transparent; min-height: 44px; }
+.classes-tabs .active { background: var(--warm-surface); border: 0; color: var(--warm-text); }
+.classes-grid article { background: var(--warm-surface); }
+.classes-badge.status-published, .classes-badge.status-active, .classes-badge.status-completed { background: var(--warm-sage-surface); color: var(--warm-sage-ink); }
+.classes-badge.status-cancelled, .classes-badge.status-inactive { background: var(--warm-error-surface); color: var(--warm-error); }
+.classes-table td strong { font-weight: 600; }
+.classes-actions button { min-height: 36px; }
+.classes-form input, .classes-form select, .classes-form textarea { min-height: 44px; color: var(--warm-text); background: var(--warm-bg); }
+.classes-form label { color: var(--warm-text); }
+.classes-form textarea { min-height: 110px; resize: vertical; }
+.classes-roster form { background: var(--warm-sage-surface); padding: 18px; border-radius: 16px; }
+.classes-page button:focus-visible, .classes-page select:focus-visible, .classes-form :is(button,input,select,textarea):focus-visible, .classes-roster button:focus-visible { outline: 2px solid var(--warm-sage-ink); outline-offset: 3px; }
+@media (max-width: 700px) {
+ .classes-page { margin: 10px; padding: 16px; }
+ .classes-summary { grid-template-columns: minmax(0,1fr); gap: 10px; }
+ .classes-summary article { display: flex; align-items: center; justify-content: space-between; padding: 16px; }
+ .classes-heading { flex-wrap: wrap; }
+ .classes-tabs { width: 100%; gap: 4px; box-sizing: border-box; }
+ .classes-tabs button { flex: 1; padding: 10px 7px; }
+ .classes-toolbar > select, .classes-toolbar > button { width: 100%; }
+ .classes-grid { grid-template-columns: minmax(0, 1fr); }
+ .classes-form { padding: 16px; }
+}

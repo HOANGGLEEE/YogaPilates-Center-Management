@@ -71,14 +71,14 @@ export default function PTScreen() {
           <View style={s.heading}>
             <View>
               <Text style={s.kicker}>HƯỚNG DẪN VIÊN YOGA & PILATES</Text>
-              <Text style={s.title}>CHỌN NGƯỜI HƯỚNG DẪN</Text>
+              <Text style={s.title}>Người đồng hành của bạn</Text>
             </View>
             <Pressable
               style={s.schedule}
               onPress={() => router.push('/pt-schedule')}
             >
               <FontAwesome name="calendar" size={12} color={Palette.text} />
-              <Text style={s.scheduleText}>LỊCH CỦA TÔI</Text>
+              <Text style={s.scheduleText}>Lịch của tôi</Text>
             </Pressable>
           </View>
 
@@ -90,6 +90,8 @@ export default function PTScreen() {
             {specialties.map((item) => (
               <Pressable
                 key={item}
+                accessibilityRole="button"
+                accessibilityState={{ selected: filter === item }}
                 onPress={() => setFilter(item)}
                 style={[s.chip, filter === item && s.chipActive]}
               >
@@ -105,7 +107,7 @@ export default function PTScreen() {
           ) : null}
           {error ? <Text style={s.error}>{error}</Text> : null}
           {trainers !== undefined && !visible.length && !error ? (
-            <Text style={s.center}>Database chưa có hướng dẫn viên đang hoạt động phù hợp.</Text>
+            <Text style={s.center}>Chưa có hướng dẫn viên phù hợp. Vui lòng chọn chuyên môn khác hoặc quay lại sau.</Text>
           ) : null}
 
           {visible.map((trainer) => (
@@ -151,20 +153,21 @@ const s = StyleSheet.create({
   heading: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 10,
+    alignItems: 'flex-start',
+    flexWrap: 'wrap',
+    gap: 14,
   },
-  kicker: { color: Palette.accentInk, fontSize: 9, fontWeight: '900' },
-  title: { color: Palette.text, fontSize: 20, fontWeight: '900', marginTop: 3 },
+  kicker: { color: Palette.accentInk, fontSize: 12, fontWeight: '600' },
+  title: { color: Palette.text, fontSize: 20, fontWeight: '600', marginTop: 3 },
   schedule: {
     flexDirection: 'row',
     gap: 6,
     backgroundColor: Palette.accent,
-    borderRadius: 8,
+    borderRadius: 14,
     padding: 10,
     alignItems: 'center',
   },
-  scheduleText: { color: Palette.text, fontSize: 9, fontWeight: '900' },
+  scheduleText: { color: Palette.text, fontSize: 12, fontWeight: '600' },
   filters: { gap: 8 },
   chip: {
     backgroundColor: Palette.soft,
@@ -173,7 +176,7 @@ const s = StyleSheet.create({
     paddingVertical: 9,
   },
   chipActive: { backgroundColor: Palette.accent },
-  chipText: { color: Palette.muted, fontSize: 10, fontWeight: '800' },
+  chipText: { color: Palette.muted, fontSize: 12, fontWeight: '600' },
   chipTextActive: { color: Palette.text },
   center: { color: Palette.muted, textAlign: 'center', padding: 30 },
   error: { color: Palette.error, textAlign: 'center', padding: 15 },
@@ -182,13 +185,15 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     backgroundColor: Palette.surface,
-    borderRadius: 12,
-    padding: 12,
+    borderRadius: 22,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: Palette.border,
   },
-  image: { width: 82, height: 96, borderRadius: 9, backgroundColor: Palette.surface },
+  image: { width: 88, height: 108, borderRadius: 14, backgroundColor: Palette.surface },
   copy: { flex: 1, gap: 5 },
-  name: { color: Palette.text, fontSize: 16, fontWeight: '900' },
-  specialty: { color: Palette.accentInk, fontSize: 10, fontWeight: '800' },
-  experience: { color: Palette.muted, fontSize: 10, lineHeight: 14 },
-  price: { color: Palette.accentInk, fontSize: 12, fontWeight: '900' },
+  name: { color: Palette.text, fontSize: 16, fontWeight: '600' },
+  specialty: { color: Palette.accentInk, fontSize: 12, fontWeight: '600' },
+  experience: { color: Palette.muted, fontSize: 12, lineHeight: 14 },
+  price: { color: Palette.accentInk, fontSize: 12, fontWeight: '600' },
 });

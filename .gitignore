@@ -1,0 +1,5 @@
+# Backup, rollback SQL và tệp sinh ra bởi BE/scripts (có thể chứa dữ liệu cá nhân)
+/output/
+
+# Thư mục tạm: thư viện Python vendored, PDF nháp
+/tmp/

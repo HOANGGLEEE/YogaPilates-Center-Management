@@ -110,9 +110,9 @@ test('shop checkout persists consistent orders and invoices, handles retries and
       const [rows] = await connection.query('SELECT * FROM donhang WHERE HoiVienID = ?', [member.insertId]);
       assert.equal(rows.length, 1);
     });
-    await t.test('manual confirmation rejects customers and server keys; demo cannot mark payment successful', async () => {
+    await t.test('manual confirmation rejects customers and server keys; there is no demo confirmation', async () => {
       assert.equal((await call('confirmManual', {}, { orderId: order.DonHangID })).statusCode, 403);
-      assert.equal((await call('confirmDemo', {}, { orderId: order.DonHangID })).statusCode, 403);
+      assert.equal(typeof controller.confirmDemo, 'undefined');
       process.env.SHOP_PAYMENT_CONFIRM_KEY = 'test-server-secret';
       assert.equal((await call('confirmManual', {}, { orderId: order.DonHangID }, { authorization: 'Bearer wrong' })).statusCode, 403);
       assert.equal((await call('confirmManual', {}, { orderId: order.DonHangID }, {}, {TaiKhoanID:account.insertId,VaiTro:'CUSTOMER'})).statusCode,403);
@@ -147,16 +147,11 @@ test('shop checkout persists consistent orders and invoices, handles retries and
       const [items] = await connection.query('SELECT * FROM chitietgiohang WHERE GioHangID = ?', [cart.insertId]);
       assert.equal(orders.length, 1); assert.equal(payments.length, 1); assert.equal(items.length, 1);
     });
-    await t.test('pickup excludes shipping; demo is blocked even outside production', async () => {
+    await t.test('pickup excludes shipping and is confirmed manually by staff', async () => {
       const quote = await call('preview');
       const created = await call('create', { ...payload(quote.body), delivery: 'PICKUP', paymentMethod: 'TIEN_MAT' });
       assert.equal(created.body.TongTien, '250001.00');
       assert.equal(created.body.DiaChiGiaoHang, null);
-      process.env.SHOP_PAYMENT_MODE = 'demo';
-      process.env.NODE_ENV = 'production';
-      assert.equal((await call('confirmDemo', {}, { orderId: created.body.DonHangID })).statusCode, 403);
-      process.env.NODE_ENV = 'test';
-      assert.equal((await call('confirmDemo', {}, { orderId: created.body.DonHangID })).statusCode,403);
       const result = await call('confirmManual', {}, { orderId: created.body.DonHangID },{},staffAuth);
       assert.equal(result.body.TrangThaiThanhToan, 'SUCCESS');
       assert.ok(result.body.HoaDonID);

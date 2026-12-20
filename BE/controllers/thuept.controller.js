@@ -47,16 +47,6 @@ const ThueptController = {
     });
   },
 
-  getDetail: (req, res) => {
-    const id = positiveInteger(req.params.ThuePTID);
-    if (!id) return res.status(400).json({ message: 'ThuePTID không hợp lệ' });
-    Thuept.getDetail(id, (err, result) => {
-      if (err) return respondError(res, err);
-      if (!result) return res.status(404).json({ message: 'Không tìm thấy lịch thuê PT' });
-      res.json(result);
-    });
-  },
-
   confirm: (req, res) => {
     const id = positiveInteger(req.params.ThuePTID);
     if (!id) return res.status(400).json({ message: 'ThuePTID không hợp lệ' });
@@ -122,61 +112,6 @@ const ThueptController = {
       res.json(result[0]);
     });
   },
-
-  create: (req, res) => {
-    const data = req.body;
-
-    Thuept.insert(data, (err, result) => {
-      if (err) {
-        return res.status(500).json({
-          message: 'Thêm dữ liệu thất bại',
-          error: err
-        });
-      }
-
-      res.status(201).json({
-        message: 'Thêm dữ liệu thành công',
-        data: result
-      });
-    });
-  },
-
-  update: (req, res) => {
-    const id = req.params.ThuePTID;
-    const data = req.body;
-
-    Thuept.update(data, id, (err, result) => {
-      if (err) {
-        return res.status(500).json({
-          message: 'Cập nhật thất bại',
-          error: err
-        });
-      }
-
-      res.json({
-        message: 'Cập nhật thành công',
-        data: result
-      });
-    });
-  },
-
-  delete: (req, res) => {
-    const id = req.params.ThuePTID;
-
-    Thuept.delete(id, (err, result) => {
-      if (err) {
-        return res.status(500).json({
-          message: 'Xóa thất bại',
-          error: err
-        });
-      }
-
-      res.json({
-        message: 'Xóa thành công',
-        data: result
-      });
-    });
-  }
 
 };
 

@@ -47,6 +47,7 @@ function AuthStack() {
           <Stack.Screen name="pt-booking" />
           <Stack.Screen name="pt-schedule" />
           <Stack.Screen name="admin" />
+          <Stack.Screen name="ai-chat" />
         </Stack.Protected>
       </Stack>
     </>

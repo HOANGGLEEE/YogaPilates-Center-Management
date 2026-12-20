@@ -1,3 +1,5 @@
+import { catalogRequest } from './catalog'
+
 export type PackageBenefit = {
   id?: number
   name: string
@@ -7,8 +9,6 @@ export type PackageBenefit = {
 export type GymPackage = {
   id: number
   name: string
-  category: string
-  badge: string
   durations: PackageDurationAdmin[]
   active: boolean
   description: string
@@ -57,21 +57,9 @@ type ApiPackageDetail = {
   QuyenLoi: Array<{ QuyenLoiID: number; TenQuyenLoi: string; MoTa?: string | null; TrangThai: 'ACTIVE' | 'INACTIVE' }>
 }
 
-async function request<T>(url: string, options?: RequestInit): Promise<T> {
-  const response = await adminFetch(url, {
-    ...options,
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-  })
-  const body = await response.json().catch(() => ({}))
-  if (!response.ok) throw new Error(body.message || 'Yêu cầu thất bại')
-  return body
-}
-
 const mapPackage = (p: ApiPackageDetail, members = 0): GymPackage => ({
   id: p.GoiTapID,
   name: p.TenGoi,
-  category: 'all',
-  badge: p.TrangThai,
   durations: p.ThoiHan.map(row => ({
     durationId: row.GoiTapThoiHanID,
     months: Number(row.SoThang),
@@ -87,10 +75,10 @@ const mapPackage = (p: ApiPackageDetail, members = 0): GymPackage => ({
 })
 
 export const getPackageAdminDetail = async (id: number, members = 0) =>
-  mapPackage(await request<ApiPackageDetail>(`/api/goitap/admin/${id}`), members)
+  mapPackage(await catalogRequest<ApiPackageDetail>(`goitap/admin/${id}`), members)
 
 export const getPackages = async () => {
-  const rows = await request<ApiPackage[]>('/api/goitap')
+  const rows = await catalogRequest<ApiPackage[]>('goitap')
   return rows.map(row => mapPackage({
     GoiTapID: row.GoiTapID,
     TenGoi: row.TenGoi,
@@ -101,7 +89,7 @@ export const getPackages = async () => {
   }, Number(row.SoHoiVienActive || 0)))
 }
 export async function savePackage(value: GymPackage) {
-  await request(value.id ? `/api/goitap/${value.id}` : '/api/goitap', {
+  await catalogRequest(value.id ? `goitap/${value.id}` : 'goitap', {
     method: value.id ? 'PUT' : 'POST',
     body: JSON.stringify({
       TenGoi: value.name,
@@ -120,10 +108,9 @@ export async function savePackage(value: GymPackage) {
   })
 }
 export const setPackageStatus = (id: number, active: boolean) =>
-  request(`/api/goitap/${id}/status`, {
+  catalogRequest(`goitap/${id}/status`, {
     method: 'PATCH',
     body: JSON.stringify({ TrangThai: active ? 'ACTIVE' : 'INACTIVE' }),
   })
 export const deletePackage = (id: number) =>
-  request<{ message: string }>(`/api/goitap/${id}`, { method: 'DELETE' })
-import { adminFetch } from './auth'
+  catalogRequest<{ message: string }>(`goitap/${id}`, { method: 'DELETE' })

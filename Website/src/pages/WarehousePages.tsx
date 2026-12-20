@@ -10,7 +10,6 @@ import {
 export default function WarehousePages({ mode }: { mode: WarehouseMode }) {
   const {
     changeSearch,
-    changeWarehouse,
     changeStatus,
     changeFrom,
     changeTo,
@@ -18,7 +17,7 @@ export default function WarehousePages({ mode }: { mode: WarehouseMode }) {
     stats,
     visibleStock,
     visibleReceipts,
-    activeWarehouses,
+    mainWarehouse,
     activeEmployees,
     draftTotal,
     productUnit,
@@ -31,7 +30,6 @@ export default function WarehousePages({ mode }: { mode: WarehouseMode }) {
     error,
     reload,
     search,
-    warehouse,
     status,
     from,
     to,
@@ -44,8 +42,6 @@ export default function WarehousePages({ mode }: { mode: WarehouseMode }) {
     saveError,
     notice,
     products,
-    warehouses,
-    warehouseName,
     productName,
     employeeName,
     invalidRange,
@@ -65,16 +61,12 @@ export default function WarehousePages({ mode }: { mode: WarehouseMode }) {
         <div>
           <p className="catalog-eyebrow">VẬN HÀNH / KHO HÀNG</p>
           <h1>
-            {mode === 'inbound'
-              ? 'Quản lý nhập kho'
-              : mode === 'inventory'
-                ? 'Tồn kho & tổng hợp nhập hàng'
-                : 'Lịch sử kho'}
+            {mode === 'inbound' ? 'Phiếu nhập kho' : 'Tồn kho & tổng hợp nhập hàng'}
           </h1>
           <p>
-            {mode === 'history'
-              ? 'Tra cứu phiếu nhập đã ghi nhận và trạng thái hiện tại.'
-              : 'Theo dõi kho, sản phẩm và phiếu nhập hàng.'}
+            {mode === 'inbound'
+              ? 'Tạo phiếu nhập, xác nhận khi đã nhận đủ hàng và tra cứu các phiếu cũ theo trạng thái.'
+              : 'Tồn thực tế của Kho chính và tổng lượng hàng đã nhập theo từng sản phẩm.'}
           </p>
         </div>
         <div className="catalog-actions">
@@ -97,15 +89,9 @@ export default function WarehousePages({ mode }: { mode: WarehouseMode }) {
       </header>
       {mode === 'inventory' && (
         <p className="catalog-notice">
-          Chưa có số dư tồn thực tế hoặc dữ liệu xuất kho. Bảng dưới chỉ tổng
-          hợp hàng từ phiếu đã nhập kho, chưa trừ xuất bán, điều chuyển hay kiểm
-          kê.
-        </p>
-      )}
-      {mode === 'history' && (
-        <p className="catalog-notice">
-          Lịch sử hiện gồm các phiếu nhập và trạng thái hiện tại; chưa có nhật
-          ký xuất kho, điều chuyển hoặc thời điểm từng lần đổi trạng thái.
+          “Tồn thực tế” tăng khi phiếu nhập được xác nhận đã nhập kho và giảm
+          khi đơn hàng được xác nhận thanh toán. “Lượng đã nhập” chỉ cộng các
+          phiếu đã nhập kho.
         </p>
       )}
       {notice && (
@@ -139,25 +125,13 @@ export default function WarehousePages({ mode }: { mode: WarehouseMode }) {
               aria-label="Tìm kiếm kho"
               placeholder={
                 mode === 'inventory'
-                  ? 'Tên hoặc mã sản phẩm, tên kho…'
-                  : 'Mã phiếu, kho, nhân viên, ghi chú…'
+                  ? 'Tên hoặc mã sản phẩm…'
+                  : 'Mã phiếu, nhân viên, ghi chú…'
               }
               value={search}
               onChange={(e) => changeSearch(e.target.value)}
             />
-            <select
-              aria-label="Kho"
-              value={warehouse}
-              onChange={(e) => changeWarehouse(e.target.value)}
-            >
-              <option value="">Tất cả kho</option>
-              {warehouses.map((w) => (
-                <option key={w.KhoID} value={w.KhoID}>
-                  {w.TenKho}
-                </option>
-              ))}
-            </select>
-            {mode !== 'inventory' && (
+            {mode === 'inbound' && (
               <>
                 <select
                   aria-label="Trạng thái phiếu"
@@ -204,7 +178,6 @@ export default function WarehousePages({ mode }: { mode: WarehouseMode }) {
                     {(mode === 'inventory'
                       ? [
                           'Sản phẩm',
-                          'Kho',
                           'Đơn vị',
                           'Lượng đã nhập',
                           'Giá trị nhập',
@@ -212,7 +185,6 @@ export default function WarehousePages({ mode }: { mode: WarehouseMode }) {
                         ]
                       : [
                           'Phiếu / Ngày lập',
-                          'Kho',
                           'Nhân viên',
                           'Tổng tiền',
                           'Trạng thái',
@@ -231,7 +203,6 @@ export default function WarehousePages({ mode }: { mode: WarehouseMode }) {
                             <strong>{productName(r.SanPhamID)}</strong>
                             <small>SP #{r.SanPhamID}</small>
                           </td>
-                          <td>{warehouseName(r.KhoID)}</td>
                           <td>{productUnit(r.SanPhamID)}</td>
                           <td>{r.quantity}</td>
                           <td>{money(r.value)}</td>
@@ -244,7 +215,6 @@ export default function WarehousePages({ mode }: { mode: WarehouseMode }) {
                             <strong>PN #{r.PhieuNhapID}</strong>
                             <small>{formatDate(r.NgayNhap, true)}</small>
                           </td>
-                          <td>{warehouseName(r.KhoID)}</td>
                           <td>{employeeName(r.NhanVienID)}</td>
                           <td>{money(Number(r.TongTien))}</td>
                           <td>
@@ -279,10 +249,7 @@ export default function WarehousePages({ mode }: { mode: WarehouseMode }) {
       {current && !action && (
         <Modal title={`Phiếu nhập #${current.PhieuNhapID}`} onClose={close}>
           <div className="warehouse-detail">
-            <p>
-              {warehouseName(current.KhoID)} ·{' '}
-              {employeeName(current.NhanVienID)}
-            </p>
+            <p>Nhân viên nhận: {employeeName(current.NhanVienID)}</p>
             <p>
               {formatDate(current.NgayNhap, true)} ·{' '}
               {receiptLabel(current.TrangThai)}
@@ -370,19 +337,10 @@ export default function WarehousePages({ mode }: { mode: WarehouseMode }) {
         <Modal title="Tạo phiếu nhập kho" onClose={close}>
           <form className="catalog-form" onSubmit={save}>
             <fieldset disabled={busy}>
-              <label>
-                Kho nhận *
-                <select name="warehouse" required defaultValue="">
-                  <option value="" disabled>
-                    Chọn kho
-                  </option>
-                  {activeWarehouses.map((w) => (
-                    <option key={w.KhoID} value={w.KhoID}>
-                      {w.TenKho}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <p className="catalog-full">
+                Kho nhận: <strong>{mainWarehouse?.TenKho || 'Chưa có kho đang hoạt động'}</strong>
+              </p>
+              {mainWarehouse && <input type="hidden" name="warehouse" value={mainWarehouse.KhoID} />}
               <label>
                 Nhân viên nhận *
                 <select name="employee" required defaultValue="">
@@ -483,7 +441,7 @@ export default function WarehousePages({ mode }: { mode: WarehouseMode }) {
               <button type="button" disabled={busy} onClick={close}>
                 Hủy
               </button>
-              <button className="catalog-primary" disabled={busy}>
+              <button className="catalog-primary" disabled={busy || !mainWarehouse}>
                 {busy ? 'Đang lưu…' : 'Tạo phiếu nhập'}
               </button>
             </footer>

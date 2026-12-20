@@ -36,25 +36,7 @@ function nextDay(value) {
   return date.toISOString().slice(0, 10);
 }
 
-const Dangkygoitap = (dangkygoitap) => {
-  this.DangKyID = dangkygoitap.DangKyID;
-  this.HoiVienID = dangkygoitap.HoiVienID;
-  this.GoiTapID = dangkygoitap.GoiTapID;
-  this.GoiTapThoiHanID = dangkygoitap.GoiTapThoiHanID;
-  this.NgayDangKy = dangkygoitap.NgayDangKy;
-  this.NgayBatDau = dangkygoitap.NgayBatDau;
-  this.NgayKetThuc = dangkygoitap.NgayKetThuc;
-  this.GiaThanhToan = dangkygoitap.GiaThanhToan;
-  this.TrangThai = dangkygoitap.TrangThai;
-};
-
-Dangkygoitap.getById = (DangKyID, callback) => {
-  const sqlString = "SELECT * FROM `dangkygoitap` WHERE `DangKyID` = ?";
-  db.query(sqlString, [DangKyID], (err, result) => {
-    if (err) return callback(err);
-    callback(null, result);
-  });
-};
+const Dangkygoitap = {};
 
 Dangkygoitap.getDetailById = (DangKyID, callback) => {
   const sqlString = `
@@ -479,36 +461,6 @@ Dangkygoitap.register = (input, callback) => {
       connection.release();
     }
   });
-};
-
-Dangkygoitap.insert = (dangkygoitap, callback) => {
-  const sqlString = "INSERT INTO `dangkygoitap` SET ?";
-  db.query(sqlString, dangkygoitap, (err, res) => {
-    if (err) return callback(err);
-    callback(null, { DangKyID: res.insertId, ...dangkygoitap });
-  });
-};
-
-Dangkygoitap.update = (dangkygoitap, DangKyID, callback) => {
-  db.query(
-    "UPDATE `dangkygoitap` SET ? WHERE `DangKyID` = ?",
-    [dangkygoitap, DangKyID],
-    (err) => {
-      if (err) return callback(err);
-      callback(null, { message: "Cập nhật dangkygoitap thành công" });
-    },
-  );
-};
-
-Dangkygoitap.delete = (DangKyID, callback) => {
-  db.query(
-    "DELETE FROM `dangkygoitap` WHERE `DangKyID` = ?",
-    [DangKyID],
-    (err) => {
-      if (err) return callback(err);
-      callback(null, { message: "Xóa dangkygoitap thành công" });
-    },
-  );
 };
 
 module.exports = Dangkygoitap;

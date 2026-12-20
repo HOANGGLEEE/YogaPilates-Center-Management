@@ -31,7 +31,6 @@ function packageInput(body) {
 
 module.exports = {
   getAll: (_req, res) => Goitap.getAll((e, rows) => e ? fail(res, e, 'Không thể tải gói tập') : res.json(rows)),
-  getById: (req, res) => Goitap.getById(req.params.GoiTapID, (e, rows) => e ? fail(res, e, 'Không thể tải gói tập') : rows.length ? res.json(rows[0]) : res.status(404).json({ message: 'Không tìm thấy gói tập' })),
   getActive: (_req, res) => Goitap.getActive((e, rows) => e ? fail(res, e, 'Không thể tải gói tập') : res.json(rows)),
   getActiveById: (req, res) => {
     const packageId = id(req.params.GoiTapID);

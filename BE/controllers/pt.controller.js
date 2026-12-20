@@ -5,6 +5,16 @@ function positiveInteger(value) {
   return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
 }
 
+// CCCD và chứng chỉ của PT là dữ liệu nhạy cảm: chỉ ADMIN được xem/sửa, giống CCCD trong hồ sơ nhân viên.
+const SENSITIVE_FIELDS = ['CCCD', 'ChungChiNganhNghe'];
+const isAdmin = req => req.auth?.VaiTro === 'ADMIN';
+const withoutSensitive = row => Object.fromEntries(Object.entries(row).filter(([key]) => !SENSITIVE_FIELDS.includes(key)));
+const rejectsSensitiveWrite = (req, res) => {
+  if (isAdmin(req) || !SENSITIVE_FIELDS.some(key => Object.hasOwn(req.body || {}, key))) return false;
+  res.status(403).json({ message: 'Chỉ Admin được cập nhật CCCD và chứng chỉ của hướng dẫn viên.' });
+  return true;
+};
+
 const PtController = {
 
   getActive: (req, res) => {
@@ -53,11 +63,12 @@ const PtController = {
         });
       }
 
-      res.json(result[0]);
+      res.json(isAdmin(req) ? result[0] : withoutSensitive(result[0]));
     });
   },
 
   create: (req, res) => {
+    if (rejectsSensitiveWrite(req, res)) return;
     const data = req.body;
 
     Pt.insert(data, (err, result) => {
@@ -76,6 +87,7 @@ const PtController = {
   },
 
   update: (req, res) => {
+    if (rejectsSensitiveWrite(req, res)) return;
     const id = req.params.PTID;
     const data = req.body;
 

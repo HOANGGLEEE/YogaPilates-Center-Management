@@ -15,34 +15,24 @@ export default function AppTabs() {
       labelStyle={{ selected: { color: colors.text } }}
     >
       <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>Tổng quan</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/home.png')}
-          renderingMode="template"
-        />
+        <NativeTabs.Trigger.Label>Trang chủ</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon md="home" sf="house" />
       </NativeTabs.Trigger>
-
+      <NativeTabs.Trigger name="classes">
+        <NativeTabs.Trigger.Label>Lớp học</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon md="calendar_month" sf="calendar" />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="pt">
+        <NativeTabs.Trigger.Label>Hướng dẫn</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon md="self_improvement" sf="person" />
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="packages">
         <NativeTabs.Trigger.Label>Gói tập</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon md="card_membership" />
+        <NativeTabs.Trigger.Icon md="card_membership" sf="creditcard" />
       </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="product">
-        <NativeTabs.Trigger.Label>Sản phẩm</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/explore.png')}
-          renderingMode="template"
-        />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="pt">
-        <NativeTabs.Trigger.Label>HLV</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon md="self_improvement" />
-      </NativeTabs.Trigger>
-
       <NativeTabs.Trigger name="profile">
         <NativeTabs.Trigger.Label>Cá nhân</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon md="account_circle" />
+        <NativeTabs.Trigger.Icon md="account_circle" sf="person.crop.circle" />
       </NativeTabs.Trigger>
     </NativeTabs>
   );

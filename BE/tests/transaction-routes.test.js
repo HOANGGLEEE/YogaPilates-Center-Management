@@ -11,10 +11,19 @@ const forbidden = {
   thanhtoan: ['POST /', 'PUT /:ThanhToanID', 'DELETE /:ThanhToanID'],
   thuept: ['POST /', 'PUT /:ThuePTID', 'DELETE /:ThuePTID'],
   donhang: ['POST /', 'PUT /:DonHangID', 'DELETE /:DonHangID'],
-  checkin: ['POST /', 'PUT /:CheckInID', 'DELETE /:CheckInID'],
-  maqr: ['POST /', 'PUT /:MaQRID', 'DELETE /:MaQRID'],
+  // Gate-device endpoints were removed: staff check members in through /admin/preview + /admin/confirm.
+  checkin: ['POST /', 'PUT /:CheckInID', 'DELETE /:CheckInID', 'POST /scan', 'POST /:CheckInID/checkout', 'GET /:CheckInID'],
+  // Raw QR tokens must never be listed; /admin masks them.
+  maqr: ['POST /', 'PUT /:MaQRID', 'DELETE /:MaQRID', 'GET /', 'GET /:MaQRID'],
   phieunhap: ['POST /', 'PUT /:PhieuNhapID', 'DELETE /:PhieuNhapID'],
+  // Staff accounts go through /auth/admin/employees, which enforces the admin guards.
+  taikhoan: ['GET /', 'GET /:TaiKhoanID', 'POST /', 'PUT /:TaiKhoanID', 'DELETE /:TaiKhoanID'],
+  nhanvien: ['POST /', 'PUT /:NhanVienID', 'DELETE /:NhanVienID'],
+  hoivien: ['POST /', 'DELETE /:HoiVienID'],
+  kho: ['POST /', 'PUT /:KhoID', 'DELETE /:KhoID'],
+  giohang: ['GET /', 'POST /', 'PUT /:GioHangID', 'DELETE /:GioHangID'],
 };
+assert.ok(!routes('donhang').includes('POST /account/:accountId/orders/:orderId/demo-confirm'));
 
 for (const [name, blocked] of Object.entries(forbidden)) {
   const exposed = routes(name);
@@ -34,8 +43,11 @@ for (const route of ['POST /package', 'POST /:ThanhToanID/confirm', 'POST /:Than
 }
 assert.ok(routes('donhang').includes('PATCH /:DonHangID/delivery'));
 assert.ok(routes('donhang').includes('POST /:DonHangID/status'));
-for (const route of ['POST /token', 'POST /scan', 'POST /:CheckInID/checkout']) {
+for (const route of ['POST /token', 'POST /admin/preview', 'POST /admin/confirm', 'POST /admin/:CheckInID/checkout']) {
   assert.ok(routes('checkin').includes(route));
+}
+for (const route of ['POST /register', 'POST /:TaiKhoanID/change-password']) {
+  assert.ok(routes('taikhoan').includes(route));
 }
 assert.ok(routes('maqr').includes('PATCH /:MaQRID/revoke'));
 assert.ok(routes('phieunhap').includes('POST /with-items'));

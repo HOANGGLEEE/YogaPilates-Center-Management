@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { catalogRequest } from '../services/catalog'
 import {
   dashboardDate,
   dashboardTimestamp,
@@ -68,18 +69,18 @@ export default function DashboardPage({
       <section className="dashboard-hero">
         <div className="hero-copy">
           <b className="live">TỔNG QUAN VẬN HÀNH</b>
-          <h1>TRUNG TÂM ĐIỀU HÀNH</h1>
+          <h1>Một ngày tại studio</h1>
           <p>
-            Theo dõi hội viên, doanh thu, check-in, lịch huấn luyện và đơn hàng.
+            Chăm sóc hội viên, sắp xếp lịch lớp và đồng hành cùng hướng dẫn viên.
           </p>
           <p>Tự động cập nhật mỗi 60 giây · Giờ Việt Nam (UTC+7).</p>
         </div>
         <div className="hero-actions">
-          <button className="primary" onClick={() => onNavigate('Hội viên')}>
-            Quản lý hội viên
+          <button className="primary" onClick={() => onNavigate('Lớp học')}>
+            Quản lý lịch lớp
           </button>
-          <button onClick={() => onNavigate('Check-In')}>
-            Giám sát check-in
+          <button onClick={() => onNavigate('Hướng dẫn viên')}>
+            Hướng dẫn viên
           </button>
           <button onClick={() => onNavigate('Đơn hàng')}>
             Quản lý đơn hàng
@@ -123,6 +124,7 @@ export default function DashboardPage({
           Đang tải dữ liệu Dashboard…
         </p>
       )}
+      <StudioSchedule onNavigate={onNavigate} updatedAt={data?.updatedAt ?? ''} />
       {data && <DashboardContent data={data} onNavigate={onNavigate} />}
     </div>
   )
@@ -194,9 +196,9 @@ function DashboardContent({
     },
     {
       title: 'Lịch hướng dẫn 1-1 hôm nay',
-      icon: '⚡',
+      icon: '◷',
       value: `${number(summary.sessions.length)} buổi`,
-      note: `${number(summary.activeTrainers)} HLV đang hoạt động`,
+      note: `${number(summary.activeTrainers)} hướng dẫn viên đang hoạt động`,
       details: [
         `Hoàn thành: ${summary.sessions.filter((s) => s.TrangThai === 'COMPLETED').length}`,
         `Sắp diễn ra: ${summary.upcoming.length}`,
@@ -327,6 +329,30 @@ function DashboardContent({
         </div>
         <div className="dashboard-right dashboard-stack">
           <article className="dash-card">
+            <div className="dashboard-section-heading">
+              <h2>Lịch hướng dẫn 1-1 sắp diễn ra hôm nay</h2>
+              <button onClick={() => onNavigate('Hướng dẫn viên', 1)}>
+                Xem lịch →
+              </button>
+            </div>
+            {summary.upcoming.length ? (
+              summary.upcoming.slice(0, 4).map((s) => (
+                <div className="dashboard-list-row" key={s.ThuePTID}>
+                  <strong>
+                    {s.start} · {s.trainer}
+                  </strong>
+                  <span>{s.member}</span>
+                  <small>{ptStatus(s.TrangThai)}</small>
+                </div>
+              ))
+            ) : (
+              <p className="dashboard-empty">
+                Không có lịch hướng dẫn 1-1 sắp diễn ra hôm nay.
+              </p>
+            )}
+          </article>
+
+          <article className="dash-card">
             <span className="dash-eyebrow">CƠ CẤU THỰC THU THÁNG</span>
             <h2>Doanh thu theo nguồn</h2>
             {breakdown.map((item) => (
@@ -423,29 +449,6 @@ function DashboardContent({
         <div>
           <article className="dash-card">
             <div className="dashboard-section-heading">
-              <h2>Lịch hướng dẫn 1-1 sắp diễn ra hôm nay</h2>
-              <button onClick={() => onNavigate('Hướng dẫn viên', 1)}>
-                Xem lịch →
-              </button>
-            </div>
-            {summary.upcoming.length ? (
-              summary.upcoming.slice(0, 4).map((s) => (
-                <div className="dashboard-list-row" key={s.ThuePTID}>
-                  <strong>
-                    {s.start} · {s.trainer}
-                  </strong>
-                  <span>{s.member}</span>
-                  <small>{ptStatus(s.TrangThai)}</small>
-                </div>
-              ))
-            ) : (
-              <p className="dashboard-empty">
-                Không có lịch hướng dẫn 1-1 sắp diễn ra hôm nay.
-              </p>
-            )}
-          </article>
-          <article className="dash-card">
-            <div className="dashboard-section-heading">
               <h2>Đơn hàng cần xử lý</h2>
               <button onClick={() => onNavigate('Đơn hàng')}>
                 Xem tất cả →
@@ -475,4 +478,25 @@ function DashboardContent({
       </footer>
     </>
   )
+}
+
+
+type StudioClass = { BuoiHocID: number; TenBuoi: string; BatDau: string; KetThuc: string; TenPhong: string; HoTenPT: string; DaDangKy: number; SucChua: number; TrangThai: string }
+function StudioSchedule({ onNavigate, updatedAt }: { onNavigate: Navigate; updatedAt: string }) {
+  const [loadedAt, setLoadedAt] = useState(() => Date.now())
+  const [rows, setRows] = useState<StudioClass[] | null>(null)
+  const [error, setError] = useState('')
+  const [version, setVersion] = useState(0)
+  useEffect(() => {
+    const controller = new AbortController()
+    catalogRequest<StudioClass[]>('classes?upcoming=1', { signal: controller.signal }).then(data => {
+      if (!controller.signal.aborted) { setRows(data); setLoadedAt(Date.now()); setError('') }
+    }, cause => { if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : 'Không tải được lịch lớp.') })
+    return () => controller.abort()
+  }, [version, updatedAt])
+  const upcoming = (rows ?? []).filter(row => row.TrangThai === 'PUBLISHED' && dashboardTimestamp(row.BatDau) >= loadedAt).sort((a, b) => dashboardTimestamp(a.BatDau) - dashboardTimestamp(b.BatDau)).slice(0, 4)
+  return <section className="studio-schedule dash-card">
+    <div className="dashboard-section-heading"><div><span className="dash-eyebrow">NHỊP TẬP TẠI STUDIO</span><h2>Lớp học sắp diễn ra</h2></div><button onClick={() => onNavigate('Lớp học')}>Mở lịch lớp →</button></div>
+    {error ? <div role="alert"><p>{error}</p><button onClick={() => setVersion(v => v + 1)}>Thử lại</button></div> : rows === null ? <p role="status">Đang tải lịch lớp…</p> : upcoming.length ? <div className="studio-session-grid">{upcoming.map(row => <button className="studio-session" key={row.BuoiHocID} onClick={() => onNavigate('Lớp học')}><span className="studio-session-time">{timeLabel(row.BatDau).slice(0, 5)} · {dateLabel(row.BatDau)}</span><strong>{row.TenBuoi}</strong><span>{row.HoTenPT} · {row.TenPhong}</span><small>{row.DaDangKy} / {row.SucChua} chỗ đã đăng ký</small></button>)}</div> : <p className="dashboard-empty">Chưa có buổi học sắp diễn ra được công bố. Mở lịch lớp để xem và quản lý lịch.</p>}
+  </section>
 }

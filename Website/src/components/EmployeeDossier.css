@@ -1,0 +1,6 @@
+.employee-dossier { display: grid; gap: 24px; min-width: 0; }
+.catalog-form .employee-dossier-group { border-top: 1px solid var(--qa-border); padding-top: 16px; }
+.employee-dossier-group legend { padding-right: 12px; font-weight: 600; color: var(--qa-text); }
+.employee-documents { display: grid; gap: 12px; min-width: 0; }
+.employee-documents a { align-self: flex-start; text-decoration: underline; }
+.employee-documents a[aria-disabled='true'] { opacity: 0.6; cursor: progress; }

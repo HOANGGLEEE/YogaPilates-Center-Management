@@ -164,8 +164,8 @@ export default function PackagesScreen() {
           <Header />
           <PendingPackageNotice />
           <View style={s.intro}>
-            <Text style={s.eyebrow}>✦ ĐĂNG KÝ TẬP LUYỆN TẬP 5 SAO</Text>
-            <Text style={s.title}>Các Gói Tập & Thẻ Hội Viên{'\n'}Yoga & Pilates</Text>
+            <Text style={s.eyebrow}>GÓI HỘI VIÊN STUDIO</Text>
+            <Text style={s.title}>Gói tập dành cho bạn{'\n'}Yoga & Pilates</Text>
             <Text style={s.subtitle}>
               Lựa chọn gói tập phù hợp với mục tiêu của bạn
             </Text>
@@ -174,6 +174,8 @@ export default function PackagesScreen() {
             {months.map((value) => (
               <Pressable
                 key={value}
+                accessibilityRole="button"
+                accessibilityState={{ selected: selectedDuration === value }}
                 onPress={() => setSelectedDuration(value)}
                 style={[s.duration, selectedDuration === value && s.selected]}
               >
@@ -314,7 +316,7 @@ export default function PackagesScreen() {
             );
           })}
           <Text style={s.tableKicker}>MINH BẠCH & RÕ RÀNG</Text>
-          <Text style={s.tableTitle}>Bảng So Sánh Quyền Lợi Nhanh</Text>
+          <Text style={s.tableTitle}>So sánh quyền lợi</Text>
           <View style={s.table}>
             <View style={s.row}>
               <Text style={[s.cell, s.label]}>Đặc quyền</Text>
@@ -358,48 +360,48 @@ const s = StyleSheet.create({
   eyebrow: {
     color: Palette.accentInk,
     backgroundColor: Palette.surface,
-    borderRadius: 7,
+    borderRadius: 14,
     padding: 6,
-    fontSize: 9,
-    fontWeight: '900',
+    fontSize: 12,
+    fontWeight: '600',
   },
   title: {
     color: Palette.text,
     textAlign: 'center',
-    fontSize: 19,
-    lineHeight: 22,
-    fontWeight: '900',
+    fontSize: 26,
+    lineHeight: 34,
+    fontWeight: '600',
     marginTop: 10,
   },
   subtitle: {
     color: Palette.muted,
     textAlign: 'center',
-    fontSize: 11,
+    fontSize: 12,
     marginTop: 8,
   },
   durationBar: {
     flexDirection: 'row',
     backgroundColor: Palette.surface,
-    borderRadius: 7,
+    borderRadius: 14,
     padding: 3,
     marginBottom: 18,
   },
   duration: {
     flex: 1,
-    minHeight: 38,
+    minHeight: 46,
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: 5,
+    borderRadius: 14,
   },
   selected: { backgroundColor: Palette.accent },
-  durationText: { color: Palette.muted, fontSize: 10, fontWeight: '800' },
+  durationText: { color: Palette.muted, fontSize: 12, fontWeight: '600' },
   selectedText: { color: Palette.text },
   error: { color: Palette.error, marginBottom: 10 },
   card: {
     backgroundColor: Palette.surface,
-    borderRadius: 8,
-    padding: 11,
-    marginBottom: 10,
+    borderRadius: 24,
+    padding: 22,
+    marginBottom: 18,
     borderWidth: 1,
     borderColor: Palette.border,
   },
@@ -411,21 +413,21 @@ const s = StyleSheet.create({
   tag: {
     color: Palette.text,
     backgroundColor: Palette.accent,
-    fontSize: 9,
-    fontWeight: '900',
+    fontSize: 12,
+    fontWeight: '600',
     paddingHorizontal: 7,
     paddingVertical: 4,
-    borderRadius: 5,
+    borderRadius: 14,
     overflow: 'hidden',
   },
   star: { color: Palette.accentInk, fontSize: 26 },
-  name: { color: Palette.text, fontSize: 15, fontWeight: '900', marginTop: 8 },
+  name: { color: Palette.text, fontSize: 15, fontWeight: '600', marginTop: 8 },
   priceRow: { flexDirection: 'row', alignItems: 'baseline', marginTop: 2 },
-  price: { color: Palette.text, fontSize: 28, fontWeight: '900' },
-  perMonth: { color: Palette.muted, fontSize: 10, marginLeft: 3 },
+  price: { color: Palette.text, fontSize: 28, fontWeight: '600' },
+  perMonth: { color: Palette.muted, fontSize: 12, marginLeft: 3 },
   priceSummary: {
     backgroundColor: C.surfaceLowest,
-    borderRadius: 8,
+    borderRadius: 14,
     padding: 10,
     marginTop: 9,
     gap: 8,
@@ -437,11 +439,11 @@ const s = StyleSheet.create({
     gap: 10,
   },
   priceTotal: { flex: 1, minWidth: 0 },
-  priceMetaLabel: { color: C.muted, fontSize: 9, fontWeight: '800' },
+  priceMetaLabel: { color: C.muted, fontSize: 12, fontWeight: '600' },
   priceMetaValue: {
     color: C.text,
     fontSize: 14,
-    fontWeight: '900',
+    fontWeight: '600',
     marginTop: 2,
     flexShrink: 1,
   },
@@ -452,33 +454,33 @@ const s = StyleSheet.create({
     overflow: 'hidden',
     paddingHorizontal: 9,
     paddingVertical: 5,
-    fontSize: 9,
-    fontWeight: '900',
+    fontSize: 12,
+    fontWeight: '600',
   },
   offerRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   savingPill: {
-    color: C.surfaceLowest,
+    color: C.text,
     backgroundColor: C.lime,
-    borderRadius: 5,
+    borderRadius: 14,
     overflow: 'hidden',
     paddingHorizontal: 7,
     paddingVertical: 4,
-    fontSize: 9,
-    fontWeight: '900',
+    fontSize: 12,
+    fontWeight: '600',
   },
   bonusPill: {
     color: C.mint,
     backgroundColor: C.surfaceHigh,
-    borderRadius: 5,
+    borderRadius: 14,
     overflow: 'hidden',
     paddingHorizontal: 7,
     paddingVertical: 4,
-    fontSize: 9,
-    fontWeight: '900',
+    fontSize: 12,
+    fontWeight: '600',
   },
   unavailableDuration: {
     backgroundColor: C.surfaceLowest,
-    borderRadius: 8,
+    borderRadius: 14,
     paddingHorizontal: 10,
     paddingVertical: 13,
     marginTop: 9,
@@ -494,7 +496,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     backgroundColor: C.surfaceLowest,
-    borderRadius: 8,
+    borderRadius: 14,
     paddingHorizontal: 10,
     paddingVertical: 9,
   },
@@ -502,57 +504,57 @@ const s = StyleSheet.create({
     color: C.text,
     flex: 1,
     minWidth: 0,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
     lineHeight: 15,
   },
   moreBenefits: {
     color: Palette.accentInk,
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '700',
     paddingHorizontal: 3,
     paddingTop: 2,
   },
-  restriction: { color: Palette.muted, fontSize: 10, marginTop: 9 },
+  restriction: { color: Palette.muted, fontSize: 12, marginTop: 9 },
   button: {
-    backgroundColor: Palette.surface,
-    minHeight: 34,
-    borderRadius: 5,
+    backgroundColor: Palette.accent,
+    minHeight: 48,
+    borderRadius: 14,
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 10,
     flexDirection: 'row',
   },
-  buttonText: { color: Palette.text, fontSize: 11, fontWeight: '900' },
+  buttonText: { color: Palette.text, fontSize: 12, fontWeight: '600' },
   arrow: { color: Palette.text, marginLeft: 6 },
   tableKicker: {
     color: Palette.accentInk,
     textAlign: 'center',
-    fontSize: 9,
-    fontWeight: '900',
+    fontSize: 12,
+    fontWeight: '600',
     marginTop: 10,
   },
   tableTitle: {
     color: Palette.text,
     textAlign: 'center',
     fontSize: 15,
-    fontWeight: '900',
+    fontWeight: '600',
     marginBottom: 9,
   },
-  table: { backgroundColor: Palette.surface, borderRadius: 7, overflow: 'hidden' },
+  table: { backgroundColor: Palette.surface, borderRadius: 14, overflow: 'hidden' },
   row: {
     flexDirection: 'row',
-    minHeight: 34,
+    minHeight: 46,
     alignItems: 'center',
     borderBottomWidth: 1,
     borderBottomColor: Palette.border,
   },
-  cell: { color: Palette.accentInk, fontSize: 9, flex: 1, textAlign: 'center' },
+  cell: { color: Palette.accentInk, fontSize: 12, flex: 1, textAlign: 'center' },
   label: { color: Palette.muted, textAlign: 'left', paddingLeft: 6, flex: 1.3 },
   headingCell: {
     color: Palette.accentInk,
-    fontSize: 9,
-    fontWeight: '800',
+    fontSize: 12,
+    fontWeight: '600',
     textAlign: 'center',
   },
 });

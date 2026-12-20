@@ -41,6 +41,7 @@ export default function Header() {
         </Text>
       </View>
       <View style={styles.headerActions}>
+        <Pressable style={styles.shoppingCart} onPress={() => router.push('/product')} accessibilityRole="button" accessibilityLabel="Mở cửa hàng studio"><FontAwesome name="shopping-bag" size={18} color={Palette.accentInk}/></Pressable>
         <Pressable
           style={styles.bell}
           onPress={() => router.push('/notifications' as never)}
@@ -71,26 +72,24 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 24,
   },
-  brandBlock: { flexShrink: 1, paddingRight: 76 },
+  brandBlock: { flex: 1, paddingRight: 4 },
   brand: {
     color: Palette.text,
-    fontSize: 22,
-    fontWeight: '900',
+    fontSize: 18,
+    fontWeight: '600',
     letterSpacing: 1.2,
   },
   brandDot: { color: Palette.accentInk },
   location: { color: Palette.muted, fontSize: 11, marginTop: 5 },
   headerActions: {
-    position: 'absolute',
-    top: 20.5,
-    right: 0,
+    marginLeft: 'auto',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: 2,
   },
   shoppingCart: {
-    width: 30,
-    height: 30,
+    width: 44,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -112,6 +111,6 @@ const styles = StyleSheet.create({
     color: Palette.text,
     textAlign: 'center',
     fontSize: 11,
-    fontWeight: '900',
+    fontWeight: '600',
   },
 });

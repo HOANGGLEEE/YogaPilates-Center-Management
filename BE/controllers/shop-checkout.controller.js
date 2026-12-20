@@ -5,7 +5,6 @@ const { transferInfo } = require('../common/shop-payment-qr');
 const error = (status, message) => Object.assign(new Error(message), { status });
 const id = value => /^\d+$/.test(String(value)) && Number.isSafeInteger(Number(value)) && Number(value) > 0;
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
-const demoEnabled = () => false;
 const money = value => {
   const cents = Math.round(Number(value) * 100);
   if (!Number.isSafeInteger(cents) || cents < 0) throw error(409, 'Giá sản phẩm không hợp lệ.');
@@ -108,14 +107,14 @@ async function detail(connection, memberId, orderId) {
       if (!paymentBlockReason && order.PhuongThucThanhToan==='CHUYEN_KHOAN') transfer=transferInfo(order);
     }
   }
-  return { ...order, items, demoEnabled: false, transfer, paymentBlockReason };
+  return { ...order, items, transfer, paymentBlockReason };
 }
 
 exports.preview = (req, res) => transaction(res, async connection => {
   const customer = await member(connection, req.params.accountId);
   const data = await cart(connection, customer.HoiVienID);
   return { customer, items: data.items, subtotal: decimal(data.subtotal), shipping: decimal(data.shipping),
-    cartVersion: data.version, requestKey: randomUUID(), demoEnabled: demoEnabled(),
+    cartVersion: data.version, requestKey: randomUUID(),
     bankTransferAvailable: !!transferInfo({DonHangID:1,ThanhToanID:1,TongTien:decimal(data.subtotal + data.shipping)}) };
 });
 
@@ -220,10 +219,6 @@ async function confirm(connection, orderId, accountId) {
   }
   return detail(connection, order.HoiVienID, order.DonHangID);
 }
-
-exports.confirmDemo = (req, res) => {
-  return res.status(403).json({ message: 'Thanh toán sản phẩm chỉ được xác nhận bởi nhân viên/Admin sau khi nhận tiền.' });
-};
 
 exports.confirmManual = (req, res) => {
   if (!['ADMIN','STAFF'].includes(req.auth?.VaiTro)) {
